@@ -67,7 +67,9 @@ public class BatAI : MonoBehaviour
 
     private BatState currentState = BatState.Chase;
 
-    // 現在突進中かどうか
+    // 帰還管理
+    private EnemyReturnController returnController;
+
     public bool IsCharging
     {
         get { return currentState == BatState.Charging; }
@@ -80,17 +82,11 @@ public class BatAI : MonoBehaviour
 
     private Vector2 chargeDirection;
 
-    // 同じ突進中に同じプレイヤーへ重複攻撃しない
     private HashSet<EntityId> hitTargets =
         new HashSet<EntityId>();
 
-    // 衝突状況の記録
     private bool hasHitPlayer = false;
     private bool hasHitObstacle = false;
-
-    // =====================================
-    // 初期設定
-    // =====================================
 
     void Start()
     {
@@ -98,10 +94,11 @@ public class BatAI : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
+        returnController = GetComponent<EnemyReturnController>();
+
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
 
-        // 最初は攻撃判定OFF
         if (attackCollider != null)
             attackCollider.enabled = false;
 
@@ -111,20 +108,11 @@ public class BatAI : MonoBehaviour
         enemyHPBar = GetComponentInChildren<EnemyHPBar>(true);
 
         if (enemyHPBar != null)
-        {
             enemyHPBar.gameObject.SetActive(false);
-        }
 
-        // 気絶エフェクトは最初は非表示
         if (stunEffect != null)
-        {
             stunEffect.SetActive(false);
-        }
     }
-
-    // =====================================
-    // Update
-    // =====================================
 
     void Update()
     {
@@ -141,11 +129,29 @@ public class BatAI : MonoBehaviour
         if (isWakeUpPlaying)
             return;
 
+        // 帰還処理
+        if (returnController != null)
+        {
+            if (returnController.IsReturning)
+                return;
+
+            if (returnController.ConsumeReturnCompleted())
+            {
+                currentState = BatState.Chase;
+            }
+
+            // 通常追尾中だけ帰還判定
+            if (currentState == BatState.Chase &&
+                player != null &&
+                returnController.CheckReturn(player))
+            {
+                return;
+            }
+        }
+
         // 突進クールタイム
         if (cooldownTimer > 0f)
-        {
             cooldownTimer -= Time.deltaTime;
-        }
 
         switch (currentState)
         {
@@ -157,6 +163,15 @@ public class BatAI : MonoBehaviour
 
                 if (player == null)
                     break;
+
+                // 帰還完了後、プレイヤーが範囲内に戻るまで待機
+                if (returnController != null &&
+                    !returnController.IsPlayerWithinReturnRange(player))
+                {
+                    rb.linearVelocity = Vector2.zero;
+                    animator.SetBool("IsMoving", false);
+                    break;
+                }
 
                 float distance = Vector2.Distance(
                     transform.position,
@@ -180,9 +195,7 @@ public class BatAI : MonoBehaviour
                 stateTimer -= Time.deltaTime;
 
                 if (stateTimer <= 0f)
-                {
                     StartRetreat();
-                }
 
                 break;
 
@@ -195,9 +208,7 @@ public class BatAI : MonoBehaviour
                 retreatTimer -= Time.deltaTime;
 
                 if (retreatTimer <= 0f)
-                {
                     StartCharge();
-                }
 
                 break;
 
@@ -210,9 +221,7 @@ public class BatAI : MonoBehaviour
                 stateTimer -= Time.deltaTime;
 
                 if (stateTimer <= 0f)
-                {
                     EndCharge();
-                }
 
                 break;
 
@@ -222,8 +231,6 @@ public class BatAI : MonoBehaviour
 
             case BatState.Recovery:
 
-                // 気絶中は向きを変更しない
-                // タイマーだけを進める
                 stateTimer -= Time.deltaTime;
 
                 if (stateTimer <= 0f)
@@ -239,16 +246,19 @@ public class BatAI : MonoBehaviour
         }
     }
 
-    // =====================================
-    // FixedUpdate
-    // =====================================
-
     void FixedUpdate()
     {
-        // 起床前・起床中
         if (!isAwake || isWakeUpPlaying)
         {
             rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        // 帰還中は共通スクリプトに移動を任せる
+        if (returnController != null &&
+            returnController.IsReturning)
+        {
+            animator.SetBool("IsMoving", true);
             return;
         }
 
@@ -291,23 +301,14 @@ public class BatAI : MonoBehaviour
 
                 break;
 
-            // -------------------------
-            // 突進後の待機・気絶
-            // -------------------------
-
             case BatState.Recovery:
 
-                // 気絶中は移動も反転もしない
                 rb.linearVelocity = Vector2.zero;
                 animator.SetBool("IsMoving", false);
 
                 break;
         }
     }
-
-    // =====================================
-    // プレイヤーの目標座標
-    // =====================================
 
     Vector2 GetPlayerCenter()
     {
@@ -317,12 +318,16 @@ public class BatAI : MonoBehaviour
         return (Vector2)player.position + playerTargetOffset;
     }
 
-    // =====================================
-    // プレイヤー追尾
-    // =====================================
-
     void ChasePlayer()
     {
+        if (returnController != null &&
+            !returnController.IsPlayerWithinReturnRange(player))
+        {
+            rb.linearVelocity = Vector2.zero;
+            animator.SetBool("IsMoving", false);
+            return;
+        }
+
         Vector2 targetPosition = GetPlayerCenter();
 
         Vector2 direction =
@@ -346,10 +351,6 @@ public class BatAI : MonoBehaviour
         UpdateFacing(direction);
     }
 
-    // =====================================
-    // 突進前の待機
-    // =====================================
-
     void StartWaiting()
     {
         currentState = BatState.Waiting;
@@ -367,10 +368,6 @@ public class BatAI : MonoBehaviour
 
         Debug.Log("コウモリが突進準備！");
     }
-
-    // =====================================
-    // 後退して助走
-    // =====================================
 
     void StartRetreat()
     {
@@ -396,10 +393,6 @@ public class BatAI : MonoBehaviour
         Debug.Log("コウモリが後退して助走！");
     }
 
-    // =====================================
-    // 突進開始
-    // =====================================
-
     void StartCharge()
     {
         currentState = BatState.Charging;
@@ -412,9 +405,7 @@ public class BatAI : MonoBehaviour
         hitTargets.Clear();
 
         if (batStats != null)
-        {
             batStats.ResetChargeHit();
-        }
 
         if (attackCollider != null)
             attackCollider.enabled = true;
@@ -426,18 +417,10 @@ public class BatAI : MonoBehaviour
         Debug.Log("コウモリが突進！");
     }
 
-    // =====================================
-    // 突進終了（通常）
-    // =====================================
-
     void EndCharge()
     {
         FinishCharge(normalRecoveryDuration);
     }
-
-    // =====================================
-    // 突進終了（共通処理）
-    // =====================================
 
     void FinishCharge(float recoveryTime)
     {
@@ -461,10 +444,6 @@ public class BatAI : MonoBehaviour
         StartRecovery(recoveryTime);
     }
 
-    // =====================================
-    // 突進後の待機
-    // =====================================
-
     void StartRecovery(float duration)
     {
         currentState = BatState.Recovery;
@@ -481,14 +460,15 @@ public class BatAI : MonoBehaviour
         Debug.Log("コウモリが待機！ 時間：" + duration);
     }
 
-    // =====================================
-    // プレイヤー感知
-    // =====================================
-
     void CheckPlayerDetection()
     {
         Vector2 batPosition = transform.position;
         Vector2 playerPosition = player.position;
+
+        // 帰還範囲外なら起床しない
+        if (returnController != null &&
+            !returnController.IsPlayerWithinReturnRange(player))
+            return;
 
         float xDistance =
             Mathf.Abs(playerPosition.x - batPosition.x);
@@ -496,7 +476,6 @@ public class BatAI : MonoBehaviour
         float yDistance =
             batPosition.y - playerPosition.y;
 
-        // プレイヤーが上にいる場合は反応しない
         if (yDistance <= 0f)
             return;
 
@@ -506,10 +485,6 @@ public class BatAI : MonoBehaviour
             WakeUp();
         }
     }
-
-    // =====================================
-    // 起床
-    // =====================================
 
     void WakeUp()
     {
@@ -523,28 +498,16 @@ public class BatAI : MonoBehaviour
         animator.SetTrigger("WakeUp");
     }
 
-    // =====================================
-    // 起床アニメーション終了イベント
-    // =====================================
-
     public void EndWakeUp()
     {
         isWakeUpPlaying = false;
 
         if (enemyAlert != null)
-        {
             enemyAlert.ShowAlert();
-        }
 
         if (enemyHPBar != null)
-        {
             enemyHPBar.gameObject.SetActive(true);
-        }
     }
-
-    // =====================================
-    // 左右の向き変更
-    // =====================================
 
     void UpdateFacing(Vector2 direction)
     {
@@ -557,10 +520,6 @@ public class BatAI : MonoBehaviour
             ? direction.x < 0f
             : direction.x > 0f;
     }
-
-    // =====================================
-    // プレイヤーへの攻撃判定
-    // =====================================
 
     void OnTriggerEnter2D(Collider2D other)
     {
@@ -584,33 +543,24 @@ public class BatAI : MonoBehaviour
 
         hasHitPlayer = true;
 
-        // 気絶エフェクト表示
         PlayStunEffect();
 
         if (batStats != null)
-        {
             batStats.TryDamagePlayer(other);
-        }
 
         FinishCharge(playerHitRecoveryDuration);
     }
-
-    // =====================================
-    // 壁・床との衝突判定
-    // =====================================
 
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (currentState != BatState.Charging)
             return;
 
-        // プレイヤーとの衝突は除外
         if (player != null &&
             (collision.transform == player ||
              collision.transform.IsChildOf(player)))
             return;
 
-        // 指定されたレイヤーか確認
         if (((1 << collision.gameObject.layer) &
              obstacleLayers.value) == 0)
             return;
@@ -619,66 +569,20 @@ public class BatAI : MonoBehaviour
 
         Debug.Log("コウモリが壁・床に衝突！");
 
-        // 気絶エフェクト表示
         PlayStunEffect();
 
         FinishCharge(obstacleHitRecoveryDuration);
     }
 
-    // =====================================
-    // 気絶エフェクト表示
-    // =====================================
-
     void PlayStunEffect()
     {
         if (stunEffect != null)
-        {
             stunEffect.SetActive(true);
-        }
     }
-
-    // =====================================
-    // 気絶エフェクト非表示
-    // =====================================
 
     void StopStunEffect()
     {
         if (stunEffect != null)
-        {
             stunEffect.SetActive(false);
-        }
-    }
-
-    // =====================================
-    // 感知範囲の表示
-    // =====================================
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.green;
-
-        Vector3 center = transform.position;
-
-        Vector3 detectionCenter = new Vector3(
-            center.x,
-            center.y - detectionHeight / 2f,
-            center.z
-        );
-
-        Gizmos.DrawWireCube(
-            detectionCenter,
-            new Vector3(
-                detectionWidth,
-                detectionHeight,
-                0.1f
-            )
-        );
-
-        Gizmos.color = Color.red;
-
-        Gizmos.DrawWireSphere(
-            transform.position,
-            chargeRange
-        );
     }
 }

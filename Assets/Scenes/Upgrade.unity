@@ -268,7 +268,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 200932502}
@@ -569,7 +568,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 218732495}
@@ -2643,7 +2641,6 @@ MonoBehaviour:
   attackSkillCostReduction: 10
   attackSkillMultiplierAmount: 0.5
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 628353390}
@@ -2961,7 +2958,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 679371619}
@@ -3549,7 +3545,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 915748228}
@@ -3713,7 +3708,6 @@ MonoBehaviour:
   attackSkillCostReduction: 10
   attackSkillMultiplierAmount: 0.5
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 1.5
   defenseSkillCostReduction: 10
   defenseReductionAmount: 0.25
   panelButton: {fileID: 986648793}
@@ -4089,7 +4083,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1080323718}
@@ -4389,7 +4382,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1110221342}
@@ -4831,13 +4823,12 @@ MonoBehaviour:
   initialAttackSkillCost: 30
   initialAttackSkillDuration: 30
   initialAttackSkillMultiplier: 1.5
-  initialDashSkillCost: 10
-  initialDashSkillDuration: 2
-  initialDashSkillSpeed: 8
-  initialDashAnimatorSpeed: 1.8
+  initialDashSkillCost: 5
+  initialDashSkillDistance: 3
+  initialDashSkillMoveDuration: 0.25
   initialDefenseSkillCost: 30
-  initialDefenseSkillDuration: 20
-  initialDefenseDamageReduction: 0.2
+  initialDefenseSkillDuration: 30
+  initialDefenseDamageReduction: 0.25
 --- !u!1 &1153031659
 GameObject:
   m_ObjectHideFlags: 0
@@ -5261,7 +5252,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1203447391}
@@ -5639,7 +5629,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1267631177}
@@ -6091,7 +6080,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1347232651}
@@ -6651,8 +6639,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: +
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
+  m_sharedMaterial: {fileID: -1187056733371942148, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -7501,7 +7489,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1533777171}
@@ -7651,7 +7638,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time7
-  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u52B9\u679C\u30A2\u30C3\u30D7\u30FB\u9178\u7D20\u30B2\u30FC\u30B8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
+  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u9178\u7D20\u30B2\u30FC\u30B8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
   experienceCost: 100
   startUnlocked: 0
   prerequisiteNode: {fileID: 1830688203}
@@ -7663,11 +7650,10 @@ MonoBehaviour:
   attackAmount2: 4
   timeAmount: 30
   attackSkillCostReduction: 5
-  attackSkillMultiplierAmount: 0.3
-  dashSkillCostReduction: 5
-  dashSkillSpeedAmount: 4
-  defenseSkillCostReduction: 2
-  defenseReductionAmount: 0.05
+  attackSkillMultiplierAmount: 0.5
+  dashSkillCostReduction: 2
+  defenseSkillCostReduction: 5
+  defenseReductionAmount: 0.25
   panelButton: {fileID: 1556239017}
   panelImage: {fileID: 1556239018}
   nextNodes:
@@ -8454,7 +8440,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1633463481}
@@ -8905,7 +8890,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1694320287}
@@ -9069,7 +9053,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1752680680}
@@ -9443,7 +9426,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1772630717}
@@ -9607,7 +9589,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1792548093}
@@ -9769,7 +9750,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1795525288}
@@ -10070,7 +10050,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1826703557}
@@ -10219,7 +10198,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time6
-  description: "\u63A2\u7D22\u4E2D\u306BT\u30DC\u30BF\u30F3\u3067\u9178\u7D20\u30B2\u30FC\u30B8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u7121\u6575\u3067\u9AD8\u901F\u79FB\u52D5\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
+  description: "\u63A2\u7D22\u4E2D\u306BT\u30DC\u30BF\u30F3\u3067\u9178\u7D20\u30B2\u30FC\u30B8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u7121\u6575\u3067\u56DE\u907F\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
   experienceCost: 40
   startUnlocked: 0
   prerequisiteNode: {fileID: 1203447394}
@@ -10233,7 +10212,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1830688200}
@@ -10609,7 +10587,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1900802609}
@@ -10771,7 +10748,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1901550018}
@@ -11011,7 +10987,6 @@ MonoBehaviour:
   attackSkillCostReduction: 5
   attackSkillMultiplierAmount: 0.3
   dashSkillCostReduction: 2
-  dashSkillSpeedAmount: 2
   defenseSkillCostReduction: 2
   defenseReductionAmount: 0.05
   panelButton: {fileID: 1954088502}

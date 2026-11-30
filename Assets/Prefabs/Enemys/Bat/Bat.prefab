@@ -170,6 +170,7 @@ GameObject:
   - component: {fileID: 4030641290462947727}
   - component: {fileID: 8088710041312428262}
   - component: {fileID: 8467542932124467905}
+  - component: {fileID: 2283505736512191289}
   m_Layer: 9
   m_Name: Bat
   m_TagString: Untagged
@@ -186,7 +187,7 @@ Transform:
   m_GameObject: {fileID: 1473481999727714118}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.9859002, y: 3.19, z: 0}
+  m_LocalPosition: {x: 3.95726, y: 3.85, z: 0}
   m_LocalScale: {x: 4, y: 4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -354,7 +355,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ae47a881cdd52b45a61734aa1333746, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BatStats
-  maxHP: 100
+  maxHP: 300
   currentHP: 0
   attackPower: 30
   deathAnimationName: BatDie
@@ -420,6 +421,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAlert
   alertIcon: {fileID: 1964997625234807283}
   displayTime: 1
+--- !u!114 &2283505736512191289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473481999727714118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2f4e7b9a6f55fa418b2143a5a7e36bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyReturnController
+  returnWidth: 25
+  returnHeight: 8
+  returnCenterOffset: {x: 0, y: -4}
+  returnSpeed: 3
+  arrivalDistance: 0.15
+  moveOnY: 0
 --- !u!1 &1964997625234807283
 GameObject:
   m_ObjectHideFlags: 0

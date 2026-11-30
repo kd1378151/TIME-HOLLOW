@@ -600,6 +600,7 @@ GameObject:
   - component: {fileID: 2754852784855696858}
   - component: {fileID: 3087011997226614604}
   - component: {fileID: 2531389337430562231}
+  - component: {fileID: 1469361052178348241}
   m_Layer: 9
   m_Name: Golem
   m_TagString: Enemy
@@ -616,7 +617,7 @@ Transform:
   m_GameObject: {fileID: 8780257530797107593}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.15, y: -3.2, z: 0}
+  m_LocalPosition: {x: 12.31, y: -3.15, z: 0}
   m_LocalScale: {x: -3.5, y: 3.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -814,9 +815,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71eba6db64f4f4f479ab5ec3cbb81732, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GolemStats
-  maxHP: 500
+  maxHP: 1000
   currentHP: 0
-  attackPower: 25
+  attackPower: 40
 --- !u!114 &2754852784855696858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -858,3 +859,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyExperience
   experienceReward: 50
+--- !u!114 &1469361052178348241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8780257530797107593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2f4e7b9a6f55fa418b2143a5a7e36bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyReturnController
+  returnWidth: 20
+  returnHeight: 10
+  returnCenterOffset: {x: 0, y: 4}
+  returnSpeed: 2
+  arrivalDistance: 0.15
+  moveOnY: 0

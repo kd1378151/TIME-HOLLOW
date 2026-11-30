@@ -12,15 +12,14 @@ public class EnemyAI : MonoBehaviour
     public float attackRange = 1.2f;
 
     [Header("徘徊設定")]
-    public float patrolDistance = 2f;   // 初期位置から徘徊する距離
-    public float patrolSpeed = 1f;      // 徘徊中の移動速度
-    public float patrolMoveTime = 2f;   // 何秒歩くか
-    public float patrolWaitTime = 1.5f; // 何秒立ち止まるか
+    public float patrolDistance = 2f;
+    public float patrolSpeed = 1f;
+    public float patrolMoveTime = 2f;
+    public float patrolWaitTime = 1.5f;
 
     [Header("攻撃・待機設定")]
     public float attackInterval = 2.5f;
 
-    //スライムのステータス情報
     private EnemyStats enemyStats;
 
     private Rigidbody2D rb;
@@ -33,18 +32,19 @@ public class EnemyAI : MonoBehaviour
     private bool isWaiting = false;
     private float waitEndTime;
 
-    // 徘徊用の変数
     private float startX;
     private int patrolDirection = 1;
     private bool isPatrolWaiting = false;
     private float patrolTimer;
 
-    // 発見演出
     private EnemyAlert alertSystem;
     private bool wasChasing = false;
 
-    //死んでるかどうか
+    private bool isChasingPlayer = false;
     private bool isDead = false;
+
+    // 帰還管理
+    private EnemyReturnController returnController;
 
     void Start()
     {
@@ -52,44 +52,29 @@ public class EnemyAI : MonoBehaviour
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
-        // 敵が最初にいた位置を記録
         startX = transform.position.x;
-
-        // 最初は少し歩く
         patrolTimer = patrolMoveTime;
 
-        //発見時
         alertSystem = GetComponent<EnemyAlert>();
-
-        //スライムのステータス情報
         enemyStats = GetComponent<EnemyStats>();
+
+        returnController = GetComponent<EnemyReturnController>();
     }
 
     void Update()
     {
-        // 死亡していたら移動・攻撃処理を行わない
+        // 死亡中
         if (isDead)
-        {
             return;
-        }
 
-        // よろけ中は移動を停止する
+        // よろけ中
         if (enemyStats != null && enemyStats.IsTakingHit)
         {
-            if (rb != null)
-            {
-                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-            }
-
-            if (animator != null)
-            {
-                animator.SetFloat("Speed", 0f);
-            }
-
+            StopMoving();
             return;
         }
 
-        // 攻撃中は移動しない
+        // 攻撃中
         if (isAttacking)
         {
             StopMoving();
@@ -114,7 +99,6 @@ public class EnemyAI : MonoBehaviour
         // 攻撃後の待機
         if (isWaiting)
         {
-            // 待機時間が終わったら通常の移動処理に戻る
             if (Time.time >= waitEndTime)
             {
                 isWaiting = false;
@@ -126,112 +110,149 @@ public class EnemyAI : MonoBehaviour
             }
         }
 
-        // プレイヤーが設定されている場合
+        // 帰還処理
+        if (returnController != null)
+        {
+            // 帰還中
+            if (returnController.IsReturning)
+            {
+                if (animator != null)
+                    animator.SetFloat("Speed", 1f);
+
+                return;
+            }
+
+            // 追尾中に帰還範囲外へ出た場合
+            if (isChasingPlayer &&
+                returnController.CheckReturn(player))
+            {
+                return;
+            }
+
+            // 帰還完了
+            if (returnController.ConsumeReturnCompleted())
+            {
+                isChasingPlayer = false;
+                wasChasing = false;
+
+                startX = transform.position.x;
+
+                patrolDirection = 1;
+                isPatrolWaiting = false;
+                patrolTimer = patrolMoveTime;
+
+                FaceDirection(patrolDirection);
+
+                return;
+            }
+        }
+
+        // プレイヤーの感知・追尾
         if (player != null)
         {
-            // プレイヤーとの距離を計算
             float distance =
                 Vector2.Distance(transform.position, player.position);
 
-            // プレイヤーが追跡範囲内にいるか確認
-            if (distance <= chaseRange)
+            bool canDetect =
+                returnController == null ||
+                returnController.CanDetectPlayer(player);
+
+            // 新しくプレイヤーを発見
+            if (!isChasingPlayer &&
+                canDetect &&
+                distance <= chaseRange)
             {
-                // プレイヤーが敵の右側にいるか確認
-                bool playerIsRight =
-                    player.position.x > transform.position.x;
+                ShowAlertOnce();
+                isChasingPlayer = true;
+            }
 
-                // 敵が向いている方向とプレイヤーの位置が一致するか
-                bool facingPlayer =
-                    (spriteRenderer.flipX && playerIsRight) ||
-                    (!spriteRenderer.flipX && !playerIsRight);
+            // 追尾中
+            if (isChasingPlayer)
+            {
+                float direction =
+                    player.position.x - transform.position.x;
 
-                // 向いている方向にプレイヤーがいる場合だけ追尾・攻撃
-                if (facingPlayer)
+                // プレイヤーの左右に合わせて向きを変更
+                if (direction > 0.01f)
                 {
-                    ShowAlertOnce();
+                    FaceDirection(1f);
+                }
+                else if (direction < -0.01f)
+                {
+                    FaceDirection(-1f);
+                }
 
-                    float direction =
-                        player.position.x - transform.position.x;
-
-                    // 攻撃範囲内なら攻撃
-                    if (distance <= attackRange)
-                    {
-                        StopMoving();
-
-                        if (animator != null)
-                        {
-                            isAttacking = true;
-                            animator.SetTrigger("Attack");
-                        }
-
-                        return;
-                    }
-
-                    // 追尾する
-                    if (rb != null)
-                    {
-                        rb.linearVelocity = new Vector2(
-                            Mathf.Sign(direction) * moveSpeed,
-                            rb.linearVelocity.y
-                        );
-                    }
+                // 攻撃範囲内
+                if (distance <= attackRange)
+                {
+                    StopMoving();
 
                     if (animator != null)
                     {
-                        animator.SetFloat("Speed", 1f);
+                        isAttacking = true;
+                        animator.SetTrigger("Attack");
                     }
 
                     return;
                 }
+
+                // プレイヤーを追尾
+                if (rb != null)
+                {
+                    rb.linearVelocity = new Vector2(
+                        Mathf.Sign(direction) * moveSpeed,
+                        rb.linearVelocity.y
+                    );
+                }
+
+                if (animator != null)
+                    animator.SetFloat("Speed", 1f);
+
+                return;
             }
         }
 
-        // 条件に合わなければ徘徊を続ける
+        // 条件に合わなければ徘徊
         Patrol();
     }
 
-    // プレイヤーを発見したときの共通処理
+    // プレイヤー発見時
     void ShowAlertOnce()
     {
-        if (wasChasing) return;
+        if (wasChasing)
+            return;
 
         wasChasing = true;
 
         if (alertSystem != null)
-        {
             alertSystem.ShowAlert();
-        }
     }
 
-    // 左右に徘徊する
-
+    // 左右に徘徊
     void Patrol()
     {
-        // 待機中なら、時間が経過するまで停止
+        // 待機中
         if (isPatrolWaiting)
         {
             StopMoving();
+
             patrolTimer -= Time.deltaTime;
 
             if (patrolTimer <= 0f)
             {
                 isPatrolWaiting = false;
-
-                // 反対方向を向く
                 patrolDirection *= -1;
-
-                // 次に歩く時間を設定
                 patrolTimer = patrolMoveTime;
             }
 
             return;
         }
 
-        // 初期位置からどれだけ離れているか
+        // 初期位置からの距離
         float distanceFromStart =
             transform.position.x - startX;
 
-        // 徘徊範囲の端に到達したら待機する
+        // 右端に到達
         if (patrolDirection > 0 &&
             distanceFromStart >= patrolDistance)
         {
@@ -239,6 +260,7 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
+        // 左端に到達
         if (patrolDirection < 0 &&
             distanceFromStart <= -patrolDistance)
         {
@@ -246,10 +268,9 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        // 徘徊方向に向きを変える
         FaceDirection(patrolDirection);
 
-        // 徘徊方向へ移動する
+        // 徘徊移動
         if (rb != null)
         {
             rb.linearVelocity = new Vector2(
@@ -258,42 +279,34 @@ public class EnemyAI : MonoBehaviour
             );
         }
 
-        // 歩行アニメーション
         if (animator != null)
-        {
             animator.SetFloat("Speed", 1f);
-        }
     }
 
-
-    // 徘徊中の停止を開始
+    // 徘徊中の停止
     void StartPatrolWait()
     {
         isPatrolWaiting = true;
         patrolTimer = patrolWaitTime;
+
         StopMoving();
     }
 
-    // 向きを変更する
+    // 向き変更
     void FaceDirection(float direction)
     {
         if (spriteRenderer == null || direction == 0f)
-        {
             return;
-        }
 
-        // 今のスライム素材に合わせた向き
-        if (direction < 0f)
-        {
-            spriteRenderer.flipX = false;
-        }
-        else
-        {
+        // 右向き
+        if (direction > 0f)
             spriteRenderer.flipX = true;
-        }
+        // 左向き
+        else
+            spriteRenderer.flipX = false;
     }
 
-    // 敵を停止させる
+    // 停止
     void StopMoving()
     {
         if (rb != null)
@@ -305,52 +318,43 @@ public class EnemyAI : MonoBehaviour
         }
 
         if (animator != null)
-        {
             animator.SetFloat("Speed", 0f);
-        }
     }
 
-    // Animation Event：攻撃判定を開始
+    // Animation Event：攻撃判定開始
     public void StartAttackHit()
     {
         if (enemyAttack != null)
-        {
             enemyAttack.StartAttack();
-        }
     }
 
-    // Animation Event：攻撃判定を終了
+    // Animation Event：攻撃判定終了
     public void EndAttackHit()
     {
         if (enemyAttack != null)
-        {
             enemyAttack.EndAttack();
-        }
     }
 
-    // 攻撃されたときにプレイヤーを発見する
+    // 攻撃されたときにプレイヤーを発見
     public void DetectPlayerWhenAttacked()
     {
-        if (player == null) return;
+        if (player == null)
+            return;
 
         ShowAlertOnce();
+        isChasingPlayer = true;
     }
 
-    // 敵が死亡したときに呼び出す
+    // 敵死亡時
     public void Die()
     {
         isDead = true;
+        isChasingPlayer = false;
 
-        // 移動を完全に停止
         if (rb != null)
-        {
             rb.linearVelocity = Vector2.zero;
-        }
 
-        // 歩行アニメーションを停止
         if (animator != null)
-        {
             animator.SetFloat("Speed", 0f);
-        }
     }
 }
