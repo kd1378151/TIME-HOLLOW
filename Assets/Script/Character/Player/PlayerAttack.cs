@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using System.Collections.Generic;
+using TimeHollow.Audio;
 
 public class PlayerAttack : MonoBehaviour
 {
@@ -101,6 +102,7 @@ public class PlayerAttack : MonoBehaviour
         if (!success) return;
 
         attackCollider.enabled = true;
+        GameAudio.Instance?.TryPlaySoundEffect("Player/Attack");
     }
 
     // Animation Event：攻撃判定終了

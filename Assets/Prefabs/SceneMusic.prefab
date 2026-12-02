@@ -45,4 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.Audio.SceneMusic
   audioPrefab: {fileID: 1417042190531499216, guid: c5411e5d4b2b1f64499cdbf9e104deb7, type: 3}
-  track: {fileID: 11400000, guid: 3af55bacdf98f984687c7e1418b93885, type: 2}
+  trackId: menu
+  playLibraryInOrder: 1

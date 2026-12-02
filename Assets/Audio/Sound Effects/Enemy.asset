@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7aeffa6d45e74844b5f1b279d022c06d, type: 3}
+  m_Name: Enemy
+  m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.Audio.SoundEffectLibrary
+  subLibraries:
+  - {fileID: 11400000, guid: dae885108f39482bb24f1e0bc4232a67, type: 2}
+  - {fileID: 11400000, guid: 6c184f960fae4a0cbeb5a23624540fc5, type: 2}
+  - {fileID: 11400000, guid: 6ca24b4d24e94f049e65db237fbc7e06, type: 2}
+  - {fileID: 11400000, guid: c5e777cfd2e64298bed5052a8e058f91, type: 2}
+  effects: []

@@ -3331,9 +3331,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8828300025825476035, guid: 3a9c1d98c136533449b0539e4bfc3871, type: 3}
-      propertyPath: track
-      value: 
-      objectReference: {fileID: 11400000, guid: 9dd8457bcdc1c764993ddc9831c60d95, type: 2}
+      propertyPath: trackId
+      value: game
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
