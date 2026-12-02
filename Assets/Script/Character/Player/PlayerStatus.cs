@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
@@ -386,7 +387,15 @@ public class PlayerStatus : MonoBehaviour
 
         if (skillEffect != null)
         {
+            Debug.Log("攻撃力アップのパーティクル再生！");
+            Debug.Log("Particle Active: " + skillEffect.gameObject.activeInHierarchy);
+            Debug.Log("Particle Playing: " + skillEffect.isPlaying);
+
             skillEffect.Play();
+        }
+        else
+        {
+            Debug.LogError("skillEffectが設定されていません！");
         }
 
         yield return new WaitForSeconds(
@@ -413,14 +422,7 @@ public class PlayerStatus : MonoBehaviour
 
     private void ActivateDashSkill()
     {
-        // スキル解放チェック
-        // 現在はデバッグ用に無効化
-        if (!PlayerUpgradeData.IsSkillReleased(
-            PlayerUpgradeData.SkillType.Dash))
-        {
-            Debug.Log("瞬間回避スキルが解放されていません");
-            return;
-        }
+        // スキル解放チェックは現在無効
 
         if (!CanControl)
             return;
@@ -433,6 +435,22 @@ public class PlayerStatus : MonoBehaviour
 
         if (gameMaster == null)
             return;
+
+        // =========================
+        // クールタイム確認
+        // =========================
+
+        // ★重要：探索時間を消費する前に確認する
+        if (!playerMovement.CanStartDodge)
+        {
+            Debug.Log(
+                "回避クールタイム中！残り：" +
+                playerMovement.DodgeCooldownRemaining.ToString("F1") +
+                "秒"
+            );
+
+            return;
+        }
 
         // 攻撃中は発動できない
         if (playerAttack != null &&
@@ -454,7 +472,11 @@ public class PlayerStatus : MonoBehaviour
             " 移動時間=" + duration
         );
 
-        // 探索時間が足りるか確認して消費
+        // =========================
+        // 探索時間が足りるか確認
+        // =========================
+
+        // クールタイム確認を通過した場合だけ消費する
         if (!gameMaster.TryReduceSkillTime(cost))
         {
             Debug.Log("探索時間が足りません！");
@@ -486,13 +508,12 @@ public class PlayerStatus : MonoBehaviour
             dashEffect.Play();
         }
 
-        // 回避時間を取得
-        float duration = PlayerUpgradeData.DashSkillMoveDuration;
+        float duration =
+            PlayerUpgradeData.DashSkillMoveDuration;
 
         // 回避中だけ残像を生成
         StartCoroutine(CreateDashAfterimages(duration));
 
-        // 既存の回避移動処理
         yield return playerMovement.StartDodge(
             PlayerUpgradeData.DashSkillDistance,
             duration
@@ -591,7 +612,6 @@ public class PlayerStatus : MonoBehaviour
             Destroy(sr.gameObject);
         }
     }
-
 
     // =========================
     // 防御スキル発動

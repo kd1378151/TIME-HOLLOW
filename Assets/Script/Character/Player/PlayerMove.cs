@@ -36,7 +36,6 @@ public class PlayerMovement : MonoBehaviour
     [Header("ボス戦移動制限")]
     [SerializeField] private BossArena bossArena;
 
-    // プレイヤーのコライダー
     [SerializeField] private Collider2D playerCollider;
 
     private bool isBossBattle = false;
@@ -74,6 +73,17 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("回避設定")]
     public LayerMask dodgeObstacleLayer;
+
+    [Header("回避クールタイム")]
+    [SerializeField] private float dodgeCooldown = 0.5f;
+
+    private float nextDodgeTime = 0f;
+
+    public bool CanStartDodge =>
+        !isDashing && Time.time >= nextDodgeTime;
+
+    public float DodgeCooldownRemaining =>
+        Mathf.Max(0f, nextDodgeTime - Time.time);
 
     private PlayerStatus playerStatus;
 
@@ -122,7 +132,6 @@ public class PlayerMovement : MonoBehaviour
         bossArena = arena;
         isBossBattle = true;
 
-        // 開始時点でエリア外なら内側へ戻す
         ClampPlayerToArena();
 
         Debug.Log("プレイヤーのボス戦移動制限を開始しました");
@@ -155,11 +164,9 @@ public class PlayerMovement : MonoBehaviour
             colliderHalfWidth = playerCollider.bounds.extents.x;
         }
 
-        // コライダー全体がエリア内に収まる範囲
         float minX = bossArena.minX + colliderHalfWidth;
         float maxX = bossArena.maxX - colliderHalfWidth;
 
-        // エリアが狭すぎる場合は中央に固定
         if (minX > maxX)
         {
             float centerX = (bossArena.minX + bossArena.maxX) * 0.5f;
@@ -175,18 +182,14 @@ public class PlayerMovement : MonoBehaviour
             position.x = minX;
 
             if (velocity.x < 0f)
-            {
                 velocity.x = 0f;
-            }
         }
         else if (position.x > maxX)
         {
             position.x = maxX;
 
             if (velocity.x > 0f)
-            {
                 velocity.x = 0f;
-            }
         }
 
         rb.position = position;
@@ -234,17 +237,9 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        // =========================
-        // 回避中の処理
-        // =========================
-
+        // 回避中
         if (isDashing)
         {
-            rb.linearVelocity = new Vector2(
-                0f,
-                rb.linearVelocity.y
-            );
-
             jumpRequested = false;
 
             if (animator != null)
@@ -275,7 +270,6 @@ public class PlayerMovement : MonoBehaviour
 
         moveInput = 0f;
 
-        // 左右移動
         if (Input.GetKey(KeyCode.A))
         {
             moveInput = -1f;
@@ -285,7 +279,7 @@ public class PlayerMovement : MonoBehaviour
             moveInput = 1f;
         }
 
-        // 向き変更（地上にいるときだけ）
+        // 向き変更
         if (spriteRenderer != null && isGrounded)
         {
             if (moveInput < 0f)
@@ -328,19 +322,13 @@ public class PlayerMovement : MonoBehaviour
             isGrounded = false;
         }
 
-        // =========================
         // 回避中
-        // =========================
-
         if (isDashing)
         {
-            rb.linearVelocity = new Vector2(
-                0f,
-                rb.linearVelocity.y
-            );
-
             jumpRequested = false;
 
+            // 横方向の速度は回避処理に任せる
+            // Y方向は重力による物理演算を維持
             ClampPlayerToArena();
 
             if (animator != null)
@@ -381,10 +369,8 @@ public class PlayerMovement : MonoBehaviour
         // 加速・減速付き左右移動
         // =========================
 
-        // 目標速度
         float targetSpeed = moveInput * moveSpeed;
 
-        // 地上・空中で加速と減速を切り替える
         float acceleration;
 
         if (isGrounded)
@@ -400,7 +386,7 @@ public class PlayerMovement : MonoBehaviour
                 : airAcceleration;
         }
 
-        // エリア端で外側へ向かう入力を止める
+        // ボス戦エリア端の制限
         if (isBossBattle && bossArena != null)
         {
             float colliderHalfWidth = 0f;
@@ -430,7 +416,6 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        // 現在速度から目標速度へ徐々に変化
         float newSpeed = Mathf.MoveTowards(
             rb.linearVelocity.x,
             targetSpeed,
@@ -458,7 +443,6 @@ public class PlayerMovement : MonoBehaviour
             jumpRequested = false;
         }
 
-        // エリア外への移動を最終的に防ぐ
         ClampPlayerToArena();
 
         // アニメーション
@@ -539,7 +523,7 @@ public class PlayerMovement : MonoBehaviour
         float distance,
         float duration)
     {
-        if (isDashing)
+        if (!CanStartDodge)
             yield break;
 
         int dodgeLayer =
@@ -563,16 +547,12 @@ public class PlayerMovement : MonoBehaviour
             yield break;
         }
 
-        // 数値の補正
         distance = Mathf.Max(0f, distance);
         duration = Mathf.Max(0.01f, duration);
 
         isDashing = true;
 
-        // =========================
         // 元のLayerを保存
-        // =========================
-
         layerObjects =
             GetComponentsInChildren<Transform>(true);
 
@@ -588,10 +568,7 @@ public class PlayerMovement : MonoBehaviour
                 dodgeLayer;
         }
 
-        // =========================
         // 回避方向
-        // =========================
-
         float direction = 1f;
 
         if (spriteRenderer != null)
@@ -600,13 +577,16 @@ public class PlayerMovement : MonoBehaviour
                 spriteRenderer.flipX ? -1f : 1f;
         }
 
-        rb.linearVelocity = Vector2.zero;
+        // 横方向だけリセット
+        // 縦方向の速度は維持する
+        rb.linearVelocity = new Vector2(
+            0f,
+            rb.linearVelocity.y
+        );
+
         jumpRequested = false;
 
-        // =========================
         // 壁判定
-        // =========================
-
         ContactFilter2D filter =
             new ContactFilter2D();
 
@@ -639,71 +619,43 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        // =========================
-        // 回避数値の確認
-        // =========================
-
         Debug.Log(
             "【回避移動開始】" +
             "設定距離=" + distance +
             " 移動時間=" + duration +
-            " 実際の移動距離=" + actualDistance +
-            " 移動速度=" +
-            (actualDistance / duration)
+            " 実際の移動距離=" + actualDistance
         );
 
-        // =========================
-        // 移動開始位置
-        // =========================
+        // 回避速度
+        float dodgeSpeed = actualDistance / duration;
 
-        Vector2 startPosition = rb.position;
+        // 横方向に速度を設定
+        // Y方向は重力に任せる
+        rb.linearVelocity = new Vector2(
+            direction * dodgeSpeed,
+            rb.linearVelocity.y
+        );
 
-        float elapsed = 0f;
-
-        // アニメーション
         if (animator != null)
         {
             animator.SetFloat("Speed", 1f);
         }
 
-        // =========================
-        // 少しずつ移動
-        // =========================
+        // 回避時間
+        float elapsed = 0f;
 
         while (elapsed < duration)
         {
             elapsed += Time.fixedDeltaTime;
 
-            float progress = Mathf.Clamp01(
-                elapsed / duration
-            );
-
-            Vector2 targetPosition =
-                startPosition +
-                new Vector2(
-                    direction * actualDistance * progress,
-                    0f
-                );
-
-            // ボス戦中なら回避先もエリア内に制限
-            targetPosition.x = ClampDodgeX(targetPosition.x);
-
-            rb.MovePosition(targetPosition);
-
             yield return new WaitForFixedUpdate();
         }
 
-        // 最終位置を確実に指定
-        Vector2 finalPosition =
-            startPosition +
-            new Vector2(
-                direction * actualDistance,
-                0f
-            );
-
-        finalPosition.x = ClampDodgeX(finalPosition.x);
-
-        rb.MovePosition(finalPosition);
+        // 回避終了時に横方向の速度を停止
+        rb.linearVelocity = new Vector2(
+            0f,
+            rb.linearVelocity.y
+        );
     }
 
     // =========================
@@ -716,6 +668,14 @@ public class PlayerMovement : MonoBehaviour
             return;
 
         isDashing = false;
+
+        // クールタイム開始
+        nextDodgeTime = Time.time + dodgeCooldown;
+
+        Debug.Log(
+            "回避クールタイム開始：" +
+            dodgeCooldown + "秒"
+        );
 
         // 元のLayerに戻す
         if (layerObjects != null &&
@@ -734,7 +694,6 @@ public class PlayerMovement : MonoBehaviour
         layerObjects = null;
         originalLayers = null;
 
-        // 速度リセット
         if (rb != null)
         {
             rb.linearVelocity = new Vector2(
@@ -746,13 +705,11 @@ public class PlayerMovement : MonoBehaviour
         moveInput = 0f;
         jumpRequested = false;
 
-        // アニメーションを戻す
         if (animator != null)
         {
             animator.SetFloat("Speed", 0f);
         }
 
-        // 回避終了時にもエリア内に収める
         ClampPlayerToArena();
     }
 }
