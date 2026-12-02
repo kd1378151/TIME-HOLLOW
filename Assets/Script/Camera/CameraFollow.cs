@@ -22,11 +22,15 @@ public class CameraFollow : MonoBehaviour
     [Range(0f, 1f)]
     public float playerScreenY = 0.22f;
 
-    [Header("カメラ移動範囲（ワールド座標）")]
+    [Header("通常時のカメラ移動範囲")]
     public float minX = 0f;
     public float maxX = 30f;
     public float minY = 0f;
     public float maxY = 10f;
+
+    [Header("ボス戦カメラ")]
+    private BossArena bossArena;
+    private bool isBossBattle = false;
 
     private SpriteRenderer targetSprite;
     private PlayerMovement playerMovement;
@@ -48,6 +52,12 @@ public class CameraFollow : MonoBehaviour
 
             playerMovement =
                 target.GetComponent<PlayerMovement>();
+
+            if (playerMovement == null)
+            {
+                playerMovement =
+                    target.GetComponentInChildren<PlayerMovement>();
+            }
         }
 
         fixedCameraY = transform.position.y;
@@ -56,6 +66,41 @@ public class CameraFollow : MonoBehaviour
         {
             wasGrounded = playerMovement.IsGrounded;
         }
+        else
+        {
+            Debug.LogError(
+                "CameraFollow：PlayerMovementが見つかりません"
+            );
+        }
+
+        if (cam == null)
+        {
+            Debug.LogError(
+                "CameraFollow：Cameraコンポーネントがありません"
+            );
+        }
+    }
+
+    // ボス戦開始
+    public void StartBossBattle(BossArena arena)
+    {
+        if (arena == null)
+        {
+            Debug.LogError(
+                "CameraFollow：BossArenaが設定されていません"
+            );
+            return;
+        }
+
+        bossArena = arena;
+        isBossBattle = true;
+
+        // 通常の追従開始条件を無視して追従開始
+        followStarted = true;
+
+        fixedCameraY = transform.position.y;
+
+        Debug.Log("ボス戦カメラ開始");
     }
 
     private void LateUpdate()
@@ -64,10 +109,11 @@ public class CameraFollow : MonoBehaviour
         if (playerMovement == null) return;
         if (cam == null) return;
 
-        // 追従開始
+        // 通常時の追従開始
         if (!followStarted)
         {
-            if (target.position.x < followStartX) return;
+            if (target.position.x < followStartX)
+                return;
 
             followStarted = true;
             fixedCameraY = transform.position.y;
@@ -96,13 +142,11 @@ public class CameraFollow : MonoBehaviour
 
         if (!isGrounded && keepYWhileJumping)
         {
-            // 空中ではY軸を基本固定
             targetY = fixedCameraY;
 
             float distance =
                 target.position.y - transform.position.y;
 
-            // 画面外に出そうな場合だけ追従
             if (distance > verticalLimit)
             {
                 targetY =
@@ -116,8 +160,6 @@ public class CameraFollow : MonoBehaviour
         }
         else
         {
-            // 着地後はプレイヤーの位置を基準にする
-            // プレイヤーが画面下から約22%の位置に来る
             float cameraOffset =
                 (0.5f - playerScreenY) *
                 cam.orthographicSize * 2f;
@@ -125,22 +167,54 @@ public class CameraFollow : MonoBehaviour
             targetY = target.position.y + cameraOffset;
         }
 
-        // カメラの移動範囲
-        targetX = Mathf.Clamp(targetX, minX, maxX);
-        targetY = Mathf.Clamp(targetY, minY, maxY);
-
         Vector3 targetPosition = new Vector3(
             targetX,
             targetY,
             transform.position.z
         );
 
+        // カメラの移動範囲
+        if (isBossBattle && bossArena != null)
+        {
+            float halfHeight = cam.orthographicSize;
+            float halfWidth = halfHeight * cam.aspect;
+
+            targetPosition = bossArena.ClampCameraPosition(
+                targetPosition,
+                halfWidth,
+                halfHeight
+            );
+        }
+        else
+        {
+            targetPosition.x =
+                Mathf.Clamp(targetPosition.x, minX, maxX);
+
+            targetPosition.y =
+                Mathf.Clamp(targetPosition.y, minY, maxY);
+        }
+
         // 滑らかに追従
-        transform.position = Vector3.Lerp(
+        Vector3 newPosition = Vector3.Lerp(
             transform.position,
             targetPosition,
             smoothSpeed * Time.deltaTime
         );
+
+        // 補間後の位置も範囲内に制限
+        if (isBossBattle && bossArena != null)
+        {
+            float halfHeight = cam.orthographicSize;
+            float halfWidth = halfHeight * cam.aspect;
+
+            newPosition = bossArena.ClampCameraPosition(
+                newPosition,
+                halfWidth,
+                halfHeight
+            );
+        }
+
+        transform.position = newPosition;
 
         wasGrounded = isGrounded;
     }

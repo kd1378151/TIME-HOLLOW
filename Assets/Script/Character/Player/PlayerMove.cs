@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System.Collections;
 
@@ -18,6 +19,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("空中加速・減速設定")]
     public float airAcceleration = 10f;
     public float airDeceleration = 5f;
+
     // =========================
     // 地面判定設定
     // =========================
@@ -26,6 +28,18 @@ public class PlayerMovement : MonoBehaviour
     public Transform groundCheck;
     public float groundCheckRadius = 0.15f;
     public LayerMask groundLayer;
+
+    // =========================
+    // ボス戦移動制限
+    // =========================
+
+    [Header("ボス戦移動制限")]
+    [SerializeField] private BossArena bossArena;
+
+    // プレイヤーのコライダー
+    [SerializeField] private Collider2D playerCollider;
+
+    private bool isBossBattle = false;
 
     // =========================
     // コンポーネント
@@ -77,12 +91,135 @@ public class PlayerMovement : MonoBehaviour
 
         playerStatus = GetComponent<PlayerStatus>();
 
+        if (playerCollider == null)
+        {
+            playerCollider = GetComponent<Collider2D>();
+        }
+
         if (rb == null)
         {
             Debug.LogError(
                 "PlayerMovement：Rigidbody2Dが見つかりません"
             );
         }
+    }
+
+    // =========================
+    // ボス戦開始
+    // =========================
+
+    public void StartBossBattle(BossArena arena)
+    {
+        if (arena == null)
+        {
+            Debug.LogError(
+                "PlayerMovement：BossArenaが設定されていません"
+            );
+
+            return;
+        }
+
+        bossArena = arena;
+        isBossBattle = true;
+
+        // 開始時点でエリア外なら内側へ戻す
+        ClampPlayerToArena();
+
+        Debug.Log("プレイヤーのボス戦移動制限を開始しました");
+    }
+
+    // =========================
+    // ボス戦終了
+    // =========================
+
+    public void EndBossBattle()
+    {
+        isBossBattle = false;
+
+        Debug.Log("プレイヤーのボス戦移動制限を解除しました");
+    }
+
+    // =========================
+    // エリア内にプレイヤーを制限
+    // =========================
+
+    private void ClampPlayerToArena()
+    {
+        if (!isBossBattle || bossArena == null || rb == null)
+            return;
+
+        float colliderHalfWidth = 0f;
+
+        if (playerCollider != null)
+        {
+            colliderHalfWidth = playerCollider.bounds.extents.x;
+        }
+
+        // コライダー全体がエリア内に収まる範囲
+        float minX = bossArena.minX + colliderHalfWidth;
+        float maxX = bossArena.maxX - colliderHalfWidth;
+
+        // エリアが狭すぎる場合は中央に固定
+        if (minX > maxX)
+        {
+            float centerX = (bossArena.minX + bossArena.maxX) * 0.5f;
+            minX = centerX;
+            maxX = centerX;
+        }
+
+        Vector2 position = rb.position;
+        Vector2 velocity = rb.linearVelocity;
+
+        if (position.x < minX)
+        {
+            position.x = minX;
+
+            if (velocity.x < 0f)
+            {
+                velocity.x = 0f;
+            }
+        }
+        else if (position.x > maxX)
+        {
+            position.x = maxX;
+
+            if (velocity.x > 0f)
+            {
+                velocity.x = 0f;
+            }
+        }
+
+        rb.position = position;
+        rb.linearVelocity = velocity;
+    }
+
+    // =========================
+    // 回避移動先のX座標を制限
+    // =========================
+
+    private float ClampDodgeX(float targetX)
+    {
+        if (!isBossBattle || bossArena == null)
+            return targetX;
+
+        float colliderHalfWidth = 0f;
+
+        if (playerCollider != null)
+        {
+            colliderHalfWidth = playerCollider.bounds.extents.x;
+        }
+
+        float minX = bossArena.minX + colliderHalfWidth;
+        float maxX = bossArena.maxX - colliderHalfWidth;
+
+        if (minX > maxX)
+        {
+            float centerX = (bossArena.minX + bossArena.maxX) * 0.5f;
+            minX = centerX;
+            maxX = centerX;
+        }
+
+        return Mathf.Clamp(targetX, minX, maxX);
     }
 
     // =========================
@@ -204,6 +341,8 @@ public class PlayerMovement : MonoBehaviour
 
             jumpRequested = false;
 
+            ClampPlayerToArena();
+
             if (animator != null)
             {
                 animator.SetFloat("Speed", 1f);
@@ -233,6 +372,8 @@ public class PlayerMovement : MonoBehaviour
 
             jumpRequested = false;
 
+            ClampPlayerToArena();
+
             return;
         }
 
@@ -257,6 +398,36 @@ public class PlayerMovement : MonoBehaviour
             acceleration = moveInput == 0f
                 ? airDeceleration
                 : airAcceleration;
+        }
+
+        // エリア端で外側へ向かう入力を止める
+        if (isBossBattle && bossArena != null)
+        {
+            float colliderHalfWidth = 0f;
+
+            if (playerCollider != null)
+            {
+                colliderHalfWidth = playerCollider.bounds.extents.x;
+            }
+
+            float minX = bossArena.minX + colliderHalfWidth;
+            float maxX = bossArena.maxX - colliderHalfWidth;
+
+            if (minX > maxX)
+            {
+                float centerX = (bossArena.minX + bossArena.maxX) * 0.5f;
+                minX = centerX;
+                maxX = centerX;
+            }
+
+            if (rb.position.x <= minX && moveInput < 0f)
+            {
+                targetSpeed = 0f;
+            }
+            else if (rb.position.x >= maxX && moveInput > 0f)
+            {
+                targetSpeed = 0f;
+            }
         }
 
         // 現在速度から目標速度へ徐々に変化
@@ -287,6 +458,9 @@ public class PlayerMovement : MonoBehaviour
             jumpRequested = false;
         }
 
+        // エリア外への移動を最終的に防ぐ
+        ClampPlayerToArena();
+
         // アニメーション
         if (animator != null)
         {
@@ -313,15 +487,15 @@ public class PlayerMovement : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
-        if (groundCheck == null)
-            return;
+        if (groundCheck != null)
+        {
+            Gizmos.color = Color.yellow;
 
-        Gizmos.color = Color.yellow;
-
-        Gizmos.DrawWireSphere(
-            groundCheck.position,
-            groundCheckRadius
-        );
+            Gizmos.DrawWireSphere(
+                groundCheck.position,
+                groundCheckRadius
+            );
+        }
     }
 
     // =========================
@@ -511,19 +685,25 @@ public class PlayerMovement : MonoBehaviour
                     0f
                 );
 
+            // ボス戦中なら回避先もエリア内に制限
+            targetPosition.x = ClampDodgeX(targetPosition.x);
+
             rb.MovePosition(targetPosition);
 
             yield return new WaitForFixedUpdate();
         }
 
         // 最終位置を確実に指定
-        rb.MovePosition(
+        Vector2 finalPosition =
             startPosition +
             new Vector2(
                 direction * actualDistance,
                 0f
-            )
-        );
+            );
+
+        finalPosition.x = ClampDodgeX(finalPosition.x);
+
+        rb.MovePosition(finalPosition);
     }
 
     // =========================
@@ -571,5 +751,8 @@ public class PlayerMovement : MonoBehaviour
         {
             animator.SetFloat("Speed", 0f);
         }
+
+        // 回避終了時にもエリア内に収める
+        ClampPlayerToArena();
     }
 }

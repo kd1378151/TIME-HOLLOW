@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -22,7 +23,6 @@ public class BatStats : MonoBehaviour, IEnemyStatus
     private DamageFlash damageFlash;
     private Collider2D[] colliders;
 
-    // 同じ突進中にプレイヤーへ重複ダメージを与えない
     private bool hasDamagedPlayerThisCharge = false;
 
     void Start()
@@ -43,23 +43,30 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
     public void TakeDamage(int damage)
     {
-        if (isDead) return;
+        if (isDead)
+            return;
 
         currentHP -= damage;
         currentHP = Mathf.Max(currentHP, 0);
 
         Debug.Log("コウモリのHP：" + currentHP);
 
-        // ダメージを受けたら白く点滅
         if (damageFlash != null)
-        {
             damageFlash.Flash();
-        }
 
         if (currentHP <= 0)
         {
             Die();
             return;
+        }
+        // 攻撃されたらプレイヤーを発見する
+        if (batAI != null)
+        {
+            // 気絶中なら気絶を強制解除
+            batAI.CancelStunFromAttack();
+
+            // 眠っている場合は起床
+            batAI.WakeUpFromAttack();
         }
 
         Debug.Log("コウモリがダメージを受けた！");
@@ -80,7 +87,8 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
     public void TryDamagePlayer(Collider2D other)
     {
-        if (isDead) return;
+        if (isDead)
+            return;
 
         if (batAI == null || !batAI.IsCharging)
             return;
@@ -90,14 +98,12 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
         PlayerStatus playerStatus = null;
 
-        // プレイヤー本体から取得
         if (batAI.player != null)
         {
             playerStatus =
                 batAI.player.GetComponent<PlayerStatus>();
         }
 
-        // 見つからなければ衝突したオブジェクトの親から取得
         if (playerStatus == null && other != null)
         {
             playerStatus =
@@ -111,7 +117,10 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
         playerStatus.TakeDamage(attackPower);
 
-        Debug.Log("コウモリの突進がプレイヤーに命中！ ダメージ：" + attackPower);
+        Debug.Log(
+            "コウモリの突進がプレイヤーに命中！ ダメージ：" +
+            attackPower
+        );
     }
 
     // =====================================
@@ -120,19 +129,16 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
     private void Die()
     {
-        if (isDead) return;
+        if (isDead)
+            return;
 
         isDead = true;
 
         Debug.Log("コウモリが死亡！");
 
-        // AI停止
         if (batAI != null)
-        {
             batAI.enabled = false;
-        }
 
-        // 移動停止
         if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
@@ -140,14 +146,12 @@ public class BatStats : MonoBehaviour, IEnemyStatus
             rb.bodyType = RigidbodyType2D.Kinematic;
         }
 
-        // 全ての当たり判定を停止
         foreach (Collider2D col in colliders)
         {
             if (col != null)
                 col.enabled = false;
         }
 
-        // 死亡アニメーション再生
         if (animator != null)
         {
             animator.speed = 1f;
@@ -166,7 +170,8 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
     public void OnDeathAnimationEnd()
     {
-        if (!isDead) return;
+        if (!isDead)
+            return;
 
         Debug.Log("コウモリの死亡アニメーション終了！");
 
