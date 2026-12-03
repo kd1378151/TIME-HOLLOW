@@ -6,8 +6,10 @@ namespace TimeHollow.Audio
     {
         public const string MasterKey = "TimeHollow.Audio.MasterVolume";
         public const string MusicKey = "TimeHollow.Audio.MusicVolume";
+        public const string SoundEffectsKey = "TimeHollow.Audio.SoundEffectsVolume";
         public const float DefaultMaster = 1f;
         public const float DefaultMusic = 0.8f;
+        public const float DefaultSoundEffects = 1f;
 
         public static float LinearToDecibels(float value)
         {
@@ -17,6 +19,8 @@ namespace TimeHollow.Audio
 
         public static float ReadMaster() => Read(MasterKey, DefaultMaster);
         public static float ReadMusic() => Read(MusicKey, DefaultMusic);
+
+        public static float ReadSoundEffects() => Read(SoundEffectsKey, DefaultSoundEffects);
 
         internal static float Normalize(float value, float fallback) =>
             float.IsNaN(value) ? fallback : Mathf.Clamp01(value);

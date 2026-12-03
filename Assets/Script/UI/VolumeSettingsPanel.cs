@@ -2,7 +2,6 @@ using TimeHollow.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TimeHollow.Audio;
 
 namespace TimeHollow.UI
 {
@@ -10,8 +9,10 @@ namespace TimeHollow.UI
     {
         [SerializeField] private Slider masterSlider;
         [SerializeField] private Slider musicSlider;
+        [SerializeField] private Slider soundEffectsSlider;
         [SerializeField] private TMP_Text masterValue;
         [SerializeField] private TMP_Text musicValue;
+        [SerializeField] private TMP_Text soundEffectsValue;
 
         private GameAudio gameAudio;
         private bool started;
@@ -31,7 +32,7 @@ namespace TimeHollow.UI
 
         private void Bind()
         {
-            gameAudio = FindAnyObjectByType<GameAudio>();
+            gameAudio = GameAudio.Instance;
             if (gameAudio == null)
             {
                 if (!missingAudioLogged)
@@ -48,12 +49,20 @@ namespace TimeHollow.UI
             ShowPercent(musicValue, gameAudio.MusicVolume);
             masterSlider.onValueChanged.AddListener(SetMaster);
             musicSlider.onValueChanged.AddListener(SetMusic);
+            if (soundEffectsSlider != null && soundEffectsValue != null)
+            {
+                soundEffectsSlider.SetValueWithoutNotify(gameAudio.SoundEffectsVolume);
+                ShowPercent(soundEffectsValue, gameAudio.SoundEffectsVolume);
+                soundEffectsSlider.onValueChanged.AddListener(SetSoundEffects);
+            }
         }
 
         private void OnDisable()
         {
             masterSlider.onValueChanged.RemoveListener(SetMaster);
             musicSlider.onValueChanged.RemoveListener(SetMusic);
+            if (soundEffectsSlider != null)
+                soundEffectsSlider.onValueChanged.RemoveListener(SetSoundEffects);
             if (gameAudio != null)
                 gameAudio.SaveVolumes();
             gameAudio = null;
@@ -74,6 +83,15 @@ namespace TimeHollow.UI
             {
                 gameAudio.SetMusicVolume(value);
                 ShowPercent(musicValue, gameAudio.MusicVolume);
+            }
+        }
+
+        private void SetSoundEffects(float value)
+        {
+            if (gameAudio != null)
+            {
+                gameAudio.SetSoundEffectsVolume(value);
+                ShowPercent(soundEffectsValue, gameAudio.SoundEffectsVolume);
             }
         }
 

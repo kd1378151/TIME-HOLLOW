@@ -1,4 +1,5 @@
-using TimeHollow.Audio;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -6,17 +7,25 @@ namespace TimeHollow.Audio
 {
     public sealed class GameAudio : MonoBehaviour
     {
+        private static GameAudio instance;
+
         [SerializeField] private AudioMixer mixer;
         [SerializeField] private AudioSource sourceA;
         [SerializeField] private AudioSource sourceB;
         [SerializeField, Min(0f)] private float crossfadeSeconds = 1f;
+        [SerializeField] private MusicLibrary musicLibrary;
+        [SerializeField] private AudioSource soundEffectSource;
+        [SerializeField] private SoundEffectLibrary soundEffectLibrary;
 
         private const string MasterParameter = "MasterVolumeDb";
         private const string MusicParameter = "MusicVolumeDb";
+        private const string SoundEffectsParameter = "SoundEffectsVolumeDb";
         private bool masterErrorLogged;
         private bool musicErrorLogged;
+        private bool soundEffectsErrorLogged;
         private bool started;
-        private bool volumesApplied;
+        private bool musicReady;
+        private bool soundEffectsReady;
         private MusicTrack pendingTrack;
         private MusicTrack currentTrack;
         private MusicTrack outgoingTrack;
@@ -27,30 +36,54 @@ namespace TimeHollow.Audio
         private float fadeElapsed;
         private bool fading;
 
+        private readonly Dictionary<string, int> nextPlaylistIndices = new();
+        private string activePlaylistId;
+        private MusicTrack[] playlist;
+        private int playlistIndex;
+        public static GameAudio Instance
+        {
+            get
+            {
+                if (instance == null)
+                    instance = FindAnyObjectByType<GameAudio>();
+
+                return instance;
+            }
+        }
+
         public float MasterVolume { get; private set; }
         public float MusicVolume { get; private set; }
+        public float SoundEffectsVolume { get; private set; }
 
         private void Awake()
         {
-            foreach (var audio in FindObjectsByType<GameAudio>(FindObjectsSortMode.None))
+            if (instance != null && instance != this)
             {
-                if (audio != this && audio.incoming != null)
-                {
-                    Destroy(gameObject);
-                    return;
-                }
+                Destroy(gameObject);
+                return;
             }
 
+            instance = this;
             incoming = sourceA;
             outgoing = sourceB;
             DontDestroyOnLoad(gameObject);
             gameObject.name = "GameAudio";
             MasterVolume = AudioVolume.ReadMaster();
             MusicVolume = AudioVolume.ReadMusic();
+            SoundEffectsVolume = AudioVolume.ReadSoundEffects();
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this)
+                instance = null;
         }
 
         private void Start()
         {
+            if (instance != this)
+                return;
+
             started = true;
             ApplyVolumes();
         }
@@ -59,9 +92,7 @@ namespace TimeHollow.Audio
         {
             MasterVolume = AudioVolume.Normalize(value, AudioVolume.DefaultMaster);
             PlayerPrefs.SetFloat(AudioVolume.MasterKey, MasterVolume);
-            if (volumesApplied)
-                ApplyVolume(MasterParameter, MasterVolume, ref masterErrorLogged);
-            else if (started)
+            if (started)
                 ApplyVolumes();
         }
 
@@ -69,9 +100,15 @@ namespace TimeHollow.Audio
         {
             MusicVolume = AudioVolume.Normalize(value, AudioVolume.DefaultMusic);
             PlayerPrefs.SetFloat(AudioVolume.MusicKey, MusicVolume);
-            if (volumesApplied)
-                ApplyVolume(MusicParameter, MusicVolume, ref musicErrorLogged);
-            else if (started)
+            if (started)
+                ApplyVolumes();
+        }
+
+        public void SetSoundEffectsVolume(float value)
+        {
+            SoundEffectsVolume = AudioVolume.Normalize(value, AudioVolume.DefaultSoundEffects);
+            PlayerPrefs.SetFloat(AudioVolume.SoundEffectsKey, SoundEffectsVolume);
+            if (started)
                 ApplyVolumes();
         }
 
@@ -81,12 +118,14 @@ namespace TimeHollow.Audio
         {
             var masterApplied = ApplyVolume(MasterParameter, MasterVolume, ref masterErrorLogged);
             var musicApplied = ApplyVolume(MusicParameter, MusicVolume, ref musicErrorLogged);
-            volumesApplied = masterApplied && musicApplied;
-            if (volumesApplied && pendingTrack != null)
+            var soundEffectsApplied = ApplyVolume(SoundEffectsParameter, SoundEffectsVolume, ref soundEffectsErrorLogged);
+            musicReady = masterApplied && musicApplied;
+            soundEffectsReady = masterApplied && soundEffectsApplied;
+            if (musicReady && pendingTrack != null)
             {
                 var track = pendingTrack;
                 pendingTrack = null;
-                PlayMusic(track);
+                SwitchTrack(track);
             }
         }
 
@@ -104,6 +143,45 @@ namespace TimeHollow.Audio
             return false;
         }
 
+        public bool TryPlayMusic(string trackId)
+        {
+            if (musicLibrary == null || !musicLibrary.TryGetTrack(trackId, out var track))
+                return false;
+
+            PlayMusic(track);
+            return true;
+        }
+
+        public bool TryPlayMusicPlaylist(string playlistId = "")
+        {
+            playlistId ??= string.Empty;
+            if (playlist != null && activePlaylistId == playlistId)
+                return true;
+
+            var tracks = musicLibrary?.GetPlayableTracks(playlistId).Distinct().ToArray();
+            if (tracks == null || tracks.Length == 0)
+                return false;
+
+            activePlaylistId = playlistId;
+            playlist = tracks;
+            nextPlaylistIndices.TryGetValue(playlistId, out var nextIndex);
+            playlistIndex = nextIndex % playlist.Length;
+            SwitchTrack(playlist[playlistIndex]);
+            return true;
+        }
+
+        public bool TryPlaySoundEffect(string path)
+        {
+            if (!soundEffectsReady || soundEffectSource == null || !soundEffectSource.isActiveAndEnabled ||
+                soundEffectLibrary == null || !soundEffectLibrary.TryGetClip(path, out var clip))
+                return false;
+
+            soundEffectSource.PlayOneShot(clip);
+            return true;
+        }
+
+        public void PlayTrack(MusicTrack track) => PlayMusic(track);
+
         public void PlayMusic(MusicTrack track)
         {
             if (track == null || track.Clip == null)
@@ -112,18 +190,34 @@ namespace TimeHollow.Audio
                 return;
             }
 
-            if (!volumesApplied)
+            playlist = null;
+            activePlaylistId = null;
+            SwitchTrack(track);
+        }
+
+        private void SwitchTrack(MusicTrack track)
+        {
+            if (!musicReady)
             {
                 pendingTrack = track;
                 return;
             }
 
-            if (track == currentTrack)
-                return;
+            var singleTrack = playlist == null;
+            var loopTrack = singleTrack || playlist.Length == 1;
+            if (!singleTrack)
+                nextPlaylistIndices[activePlaylistId] = (playlistIndex + 1) % playlist.Length;
 
-            if (track == outgoingTrack)
+            if (singleTrack && track == currentTrack && incoming.isPlaying)
+            {
+                incoming.loop = true;
+                return;
+            }
+
+            if (singleTrack && track == outgoingTrack && outgoing.isPlaying)
             {
                 SwapSources();
+                incoming.loop = true;
             }
             else
             {
@@ -134,6 +228,7 @@ namespace TimeHollow.Audio
                 incoming.Stop();
                 incoming.clip = track.Clip;
                 incoming.volume = 0f;
+                incoming.loop = loopTrack;
                 incoming.Play();
                 currentTrack = track;
             }
@@ -154,6 +249,8 @@ namespace TimeHollow.Audio
 
         private void Update()
         {
+            UpdatePlaylist();
+
             if (!fading)
                 return;
 
@@ -178,6 +275,23 @@ namespace TimeHollow.Audio
             outgoing.clip = null;
             outgoingTrack = null;
             fading = false;
+        }
+
+        private void UpdatePlaylist()
+        {
+            if (!musicReady || playlist == null || playlist.Length < 2 || currentTrack == null || AudioListener.pause)
+                return;
+
+            if (incoming.isPlaying)
+            {
+                var clip = incoming.clip;
+                var secondsLeft = (clip.samples - incoming.timeSamples) / (float)clip.frequency;
+                if (fading || secondsLeft > crossfadeSeconds)
+                    return;
+            }
+
+            playlistIndex = (playlistIndex + 1) % playlist.Length;
+            SwitchTrack(playlist[playlistIndex]);
         }
     }
 }
