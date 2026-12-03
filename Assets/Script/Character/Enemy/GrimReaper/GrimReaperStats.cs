@@ -22,6 +22,9 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
     // 死亡済みかどうか
     private bool isDead = false;
 
+    // 死神AI
+    private GrimReaperAI grimReaperAI;
+
     // 最大HPを取得
     public int MaxHP => maxHP;
 
@@ -41,6 +44,16 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
         {
             animator = GetComponentInChildren<Animator>();
         }
+
+        // GrimReaperAIを取得
+        grimReaperAI = GetComponent<GrimReaperAI>();
+
+        if (grimReaperAI == null)
+        {
+            Debug.LogError(
+                "GrimReaperStats：GrimReaperAIが見つかりません！"
+            );
+        }
     }
 
     // ダメージを受けたときに呼び出す
@@ -52,6 +65,15 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
             return;
         }
 
+        // 瞬間移動中は無敵
+        if (grimReaperAI != null &&
+            grimReaperAI.IsInvincible)
+        {
+            Debug.Log("死神は瞬間移動中！ダメージ無効！");
+            return;
+        }
+
+        // ダメージ処理
         currentHP -= damage;
         currentHP = Mathf.Max(currentHP, 0);
 

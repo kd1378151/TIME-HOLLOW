@@ -3,6 +3,10 @@ using UnityEngine;
 
 public class GrimReaperAI : MonoBehaviour
 {
+    [Header("ボス戦開始時の待機設定")]
+    [SerializeField] private float initialBattleWait = 0.5f;
+    private float battleStartWaitEndTime;
+
     [Header("追跡設定")]
     [SerializeField] private float moveSpeed = 2f;
     [SerializeField] private float attackRange = 1.2f;
@@ -54,6 +58,15 @@ public class GrimReaperAI : MonoBehaviour
     private bool battleStarted = false;
 
     // =========================
+    // 無敵状態
+    // =========================
+
+    public bool IsInvincible
+    {
+        get { return isTeleporting; }
+    }
+
+    // =========================
     // 初期設定
     // =========================
 
@@ -99,7 +112,20 @@ public class GrimReaperAI : MonoBehaviour
             return;
         }
 
+        // =========================
+        // ボス戦開始直後の待機
+        // =========================
+
+        if (Time.time < battleStartWaitEndTime)
+        {
+            SetAnimation(false, false, false);
+            return;
+        }
+
+        // =========================
         // 瞬間移動アニメーション中
+        // =========================
+
         if (isTeleporting)
         {
             return;
@@ -218,7 +244,7 @@ public class GrimReaperAI : MonoBehaviour
         }
 
         // =========================
-        // 距離に関係なく追跡
+        // プレイヤーを追跡
         // =========================
 
         float direction = Mathf.Sign(
@@ -230,7 +256,6 @@ public class GrimReaperAI : MonoBehaviour
         newPosition.x +=
             direction * moveSpeed * Time.deltaTime;
 
-        // X座標だけエリア内に制限
         newPosition = ClampBossPosition(newPosition);
 
         transform.position = newPosition;
@@ -241,7 +266,6 @@ public class GrimReaperAI : MonoBehaviour
 
     // =========================
     // ボス戦エリアの位置制限
-    // X座標のみ変更する
     // =========================
 
     private Vector3 ClampBossPosition(Vector3 position)
@@ -255,7 +279,6 @@ public class GrimReaperAI : MonoBehaviour
             );
         }
 
-        // Y座標とZ座標は変更しない
         return position;
     }
 
@@ -287,9 +310,21 @@ public class GrimReaperAI : MonoBehaviour
         player = playerTransform;
 
         battleStarted = true;
+
+        // 最初の攻撃時間を設定
         nextAttackTime = Time.time;
 
-        Debug.Log("死神AIの戦闘を開始しました");
+        // ボス戦開始から0.5秒待機
+        battleStartWaitEndTime =
+            Time.time + initialBattleWait;
+
+        // 待機中は通常の待機アニメーション
+        SetAnimation(false, false, false);
+
+        Debug.Log(
+            "死神：ボス戦開始。"
+            + initialBattleWait + "秒待機します"
+        );
     }
 
     // =========================
@@ -313,7 +348,10 @@ public class GrimReaperAI : MonoBehaviour
     {
         isWaiting = false;
         isWaitingAfterTeleport = false;
+
         isTeleporting = true;
+
+        Debug.Log("死神：瞬間移動開始・無敵状態");
 
         SetAnimation(false, false, true);
     }
@@ -351,11 +389,10 @@ public class GrimReaperAI : MonoBehaviour
         animator.SetBool("IsTeleporting", teleporting);
     }
 
-    // =================================
-    // アニメーションイベント
-    // =================================
+    // =========================
+    // 瞬間移動アニメーションイベント
+    // =========================
 
-    // 瞬間移動アニメーションの途中
     public void TeleportToPlayerDistance()
     {
         if (player == null)
@@ -383,7 +420,6 @@ public class GrimReaperAI : MonoBehaviour
             transform.position.z
         );
 
-        // X座標だけエリア内に制限
         newPosition = ClampBossPosition(newPosition);
 
         transform.position = newPosition;
@@ -398,6 +434,9 @@ public class GrimReaperAI : MonoBehaviour
     public void EndTeleportAnimation()
     {
         isTeleporting = false;
+
+        Debug.Log("死神：瞬間移動終了・無敵解除");
+
         isWaitingAfterTeleport = true;
 
         teleportWaitEndTime = Time.time +
