@@ -14,5 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.Audio.SoundEffectLibrary
   subLibraries: []
   effects:
-  - id: Attack
-    clip: {fileID: 0}
+  - id: FireAttackFast
+    clip: {fileID: 8300000, guid: 7a90c35a877f40f9a6ece91ccfc115f9, type: 3}
+  - id: FireAttackMedium
+    clip: {fileID: 8300000, guid: 3c24a2936bca48b793604d1fffe3d0d1, type: 3}
+  - id: PlayerDeath
+    clip: {fileID: 8300000, guid: e75857193acd484d83cfae11c4206daa, type: 3}
+  - id: PlayerJump
+    clip: {fileID: 8300000, guid: 3b965b887b4e410eb5dd983282aeed3d, type: 3}

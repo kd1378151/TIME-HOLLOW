@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Bat
   m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.Audio.SoundEffectLibrary
   subLibraries: []
-  effects: []
+  effects:
+  - id: 
+    clip: {fileID: 0}

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Music Library
   m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.Audio.MusicLibrary
   tracks:
-  - id: menu
+  - id: tobiranomukou
     playlistId: menu
     track: {fileID: 11400000, guid: 9a8fc4b203105594ea4cac1a8b20ab82, type: 2}
-  - id: game
+  - id: okuchinodoukokutsu
     playlistId: game
     track: {fileID: 11400000, guid: 2348889a557dda343ab454f92c275687, type: 2}
   - id: seirei
