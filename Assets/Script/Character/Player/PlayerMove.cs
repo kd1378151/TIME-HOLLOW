@@ -120,7 +120,6 @@ public class PlayerMovement : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 jumpRequested = true;
-                GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
             }
 
             return;
@@ -163,7 +162,7 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space))
         {
             jumpRequested = true;
-            GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
+            
         }
     }
 
@@ -220,7 +219,7 @@ public class PlayerMovement : MonoBehaviour
                         rb.linearVelocity.x,
                         jumpForce
                     );
-
+                    GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
                     isGrounded = false;
                 }
 
@@ -286,7 +285,7 @@ public class PlayerMovement : MonoBehaviour
                     rb.linearVelocity.x,
                     jumpForce
                 );
-
+                GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
                 // ジャンプ直後は空中扱い
                 isGrounded = false;
             }
