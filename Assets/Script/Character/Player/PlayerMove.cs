@@ -1,3 +1,4 @@
+using TimeHollow.Audio;
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
@@ -119,6 +120,7 @@ public class PlayerMovement : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 jumpRequested = true;
+                GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
             }
 
             return;
@@ -161,6 +163,7 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space))
         {
             jumpRequested = true;
+            GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
         }
     }
 

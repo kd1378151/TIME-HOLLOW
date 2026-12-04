@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using UnityEngine.UI;
+using TimeHollow.Audio;
 
 public class PlayerStatus : MonoBehaviour
 {
@@ -228,6 +229,7 @@ public class PlayerStatus : MonoBehaviour
             animator.ResetTrigger("TakeHit");
             animator.Play("Death", 0, 0f);
         }
+        GameAudio.Instance.TryPlaySoundEffect("Player/PlayerDeath");
     }
 
     // よろけアニメーション終了時

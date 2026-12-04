@@ -66,6 +66,8 @@ public class PlayerAttack : MonoBehaviour
             animator.ResetTrigger("Attack1");
             animator.ResetTrigger("Attack2");
             animator.SetTrigger("Attack1");
+
+            GameAudio.Instance?.TryPlaySoundEffect("Player/FireAttackFast");
         }
         // 強攻撃
         else if (Input.GetMouseButtonDown(1))
@@ -78,6 +80,8 @@ public class PlayerAttack : MonoBehaviour
             animator.ResetTrigger("Attack1");
             animator.ResetTrigger("Attack2");
             animator.SetTrigger("Attack2");
+
+            GameAudio.Instance?.TryPlaySoundEffect("Player/FireAttackMedium");
         }
     }
 
