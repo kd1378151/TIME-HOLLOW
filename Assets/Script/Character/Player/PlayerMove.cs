@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 
-=======
 using TimeHollow.Audio;
->>>>>>> origin/backup-20261015
 using UnityEngine;
 using System.Collections;
 
@@ -254,28 +251,22 @@ public class PlayerMovement : MonoBehaviour
                     "VerticalSpeed",
                     rb.linearVelocity.y
                 );
-
-<<<<<<< HEAD
                 animator.SetBool(
                     "IsGrounded",
                     isGrounded
                 );
-=======
+                /*
                 if (spriteRenderer != null)
                 {
                     spriteRenderer.flipX = dashDirection < 0f;
                 }
+                */
             }
 
             // ジャンプ
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 jumpRequested = true;
-<<<<<<< HEAD
-=======
-                GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
->>>>>>> origin/backup-20261015
->>>>>>> origin/save-main-project
             }
 
             return;
@@ -349,7 +340,6 @@ public class PlayerMovement : MonoBehaviour
         {
             jumpRequested = false;
 
-<<<<<<< HEAD
             // ジャンプ
             if (jumpRequested)
             {
@@ -367,12 +357,10 @@ public class PlayerMovement : MonoBehaviour
             }
 
             // アニメーション設定
-=======
             // 横方向の速度は回避処理に任せる
             // Y方向は重力による物理演算を維持
             ClampPlayerToArena();
 
->>>>>>> origin/save-main-project
             if (animator != null)
             {
                 animator.SetFloat("Speed", 1f);
@@ -478,12 +466,8 @@ public class PlayerMovement : MonoBehaviour
                     rb.linearVelocity.x,
                     jumpForce
                 );
-<<<<<<< HEAD
                 GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
                 // ジャンプ直後は空中扱い
-=======
-
->>>>>>> origin/save-main-project
                 isGrounded = false;
             }
 
