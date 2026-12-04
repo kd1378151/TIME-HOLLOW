@@ -1,5 +1,10 @@
+<<<<<<< HEAD
+
+=======
 using TimeHollow.Audio;
+>>>>>>> origin/backup-20261015
 using UnityEngine;
+using System.Collections;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -8,21 +13,36 @@ public class PlayerMovement : MonoBehaviour
     // =========================
 
     [Header("移動設定")]
+    public float moveSpeed = 5f;
+    public float jumpForce = 10f;
 
-    public float moveSpeed = 5f;   // 左右の移動速度
-    public float jumpForce = 10f;  // ジャンプの強さ
+    [Header("加速・減速設定")]
+    public float groundAcceleration = 20f;
+    public float groundDeceleration = 25f;
 
+    [Header("空中加速・減速設定")]
+    public float airAcceleration = 10f;
+    public float airDeceleration = 5f;
 
     // =========================
     // 地面判定設定
     // =========================
 
     [Header("地面判定設定")]
+    public Transform groundCheck;
+    public float groundCheckRadius = 0.15f;
+    public LayerMask groundLayer;
 
-    public Transform groundCheck;       // 足元の判定位置
-    public float groundCheckRadius = 0.15f; // 判定する円の半径
-    public LayerMask groundLayer;       // 床のLayer
+    // =========================
+    // ボス戦移動制限
+    // =========================
 
+    [Header("ボス戦移動制限")]
+    [SerializeField] private BossArena bossArena;
+
+    [SerializeField] private Collider2D playerCollider;
+
+    private bool isBossBattle = false;
 
     // =========================
     // コンポーネント
@@ -32,31 +52,44 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
     private SpriteRenderer spriteRenderer;
 
-
     // =========================
     // プレイヤーの状態
     // =========================
 
-    private float moveInput;       // 左右の入力
-    private bool jumpRequested;    // ジャンプ入力の記録
-    private bool isGrounded;       // 地面にいるかどうか
-    public bool IsGrounded => isGrounded;
+    private float moveInput;
+    private bool jumpRequested;
+    private bool isGrounded;
 
-    // =========================
-    // 高速移動スキル
-    // =========================
+    public bool IsGrounded => isGrounded;
 
     private bool isDashing = false;
 
-    private float dashSpeed;
-    private float dashDirection;
+    // =========================
+    // Layer保存
+    // =========================
 
-    private float originalAnimatorSpeed;
+    private Transform[] layerObjects;
+    private int[] originalLayers;
 
+    // =========================
+    // 回避設定
+    // =========================
 
-    //プレイヤーのパラメータ
+    [Header("回避設定")]
+    public LayerMask dodgeObstacleLayer;
+
+    [Header("回避クールタイム")]
+    [SerializeField] private float dodgeCooldown = 0.5f;
+
+    private float nextDodgeTime = 0f;
+
+    public bool CanStartDodge =>
+        !isDashing && Time.time >= nextDodgeTime;
+
+    public float DodgeCooldownRemaining =>
+        Mathf.Max(0f, nextDodgeTime - Time.time);
+
     private PlayerStatus playerStatus;
-
 
     // =========================
     // 初期設定
@@ -64,19 +97,137 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
-        // Player本体のRigidbody2Dを取得
         rb = GetComponent<Rigidbody2D>();
 
-        // 子オブジェクトにあるAnimatorを取得
         animator = GetComponentInChildren<Animator>();
 
-        // 子オブジェクトにあるSpriteRendererを取得
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
-        //プレイヤーのパラメータ取得
         playerStatus = GetComponent<PlayerStatus>();
+
+        if (playerCollider == null)
+        {
+            playerCollider = GetComponent<Collider2D>();
+        }
+
+        if (rb == null)
+        {
+            Debug.LogError(
+                "PlayerMovement：Rigidbody2Dが見つかりません"
+            );
+        }
     }
 
+    // =========================
+    // ボス戦開始
+    // =========================
+
+    public void StartBossBattle(BossArena arena)
+    {
+        if (arena == null)
+        {
+            Debug.LogError(
+                "PlayerMovement：BossArenaが設定されていません"
+            );
+
+            return;
+        }
+
+        bossArena = arena;
+        isBossBattle = true;
+
+        ClampPlayerToArena();
+
+        Debug.Log("プレイヤーのボス戦移動制限を開始しました");
+    }
+
+    // =========================
+    // ボス戦終了
+    // =========================
+
+    public void EndBossBattle()
+    {
+        isBossBattle = false;
+
+        Debug.Log("プレイヤーのボス戦移動制限を解除しました");
+    }
+
+    // =========================
+    // エリア内にプレイヤーを制限
+    // =========================
+
+    private void ClampPlayerToArena()
+    {
+        if (!isBossBattle || bossArena == null || rb == null)
+            return;
+
+        float colliderHalfWidth = 0f;
+
+        if (playerCollider != null)
+        {
+            colliderHalfWidth = playerCollider.bounds.extents.x;
+        }
+
+        float minX = bossArena.minX + colliderHalfWidth;
+        float maxX = bossArena.maxX - colliderHalfWidth;
+
+        if (minX > maxX)
+        {
+            float centerX = (bossArena.minX + bossArena.maxX) * 0.5f;
+            minX = centerX;
+            maxX = centerX;
+        }
+
+        Vector2 position = rb.position;
+        Vector2 velocity = rb.linearVelocity;
+
+        if (position.x < minX)
+        {
+            position.x = minX;
+
+            if (velocity.x < 0f)
+                velocity.x = 0f;
+        }
+        else if (position.x > maxX)
+        {
+            position.x = maxX;
+
+            if (velocity.x > 0f)
+                velocity.x = 0f;
+        }
+
+        rb.position = position;
+        rb.linearVelocity = velocity;
+    }
+
+    // =========================
+    // 回避移動先のX座標を制限
+    // =========================
+
+    private float ClampDodgeX(float targetX)
+    {
+        if (!isBossBattle || bossArena == null)
+            return targetX;
+
+        float colliderHalfWidth = 0f;
+
+        if (playerCollider != null)
+        {
+            colliderHalfWidth = playerCollider.bounds.extents.x;
+        }
+
+        float minX = bossArena.minX + colliderHalfWidth;
+        float maxX = bossArena.maxX - colliderHalfWidth;
+
+        if (minX > maxX)
+        {
+            float centerX = (bossArena.minX + bossArena.maxX) * 0.5f;
+            minX = centerX;
+            maxX = centerX;
+        }
+
+        return Mathf.Clamp(targetX, minX, maxX);
+    }
 
     // =========================
     // キーボード入力
@@ -84,32 +235,32 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        //死んでいるときまたは移動中はそうさできない
-        if (playerStatus != null && !playerStatus.CanControl)
+        if (playerStatus != null &&
+            !playerStatus.CanControl)
         {
             return;
         }
 
-        // 高速移動中の操作
+        // 回避中
         if (isDashing)
         {
-            moveInput = 0f;
+            jumpRequested = false;
 
-            // 左右の方向転換
-            if (Input.GetKey(KeyCode.A))
+            if (animator != null)
             {
-                moveInput = -1f;
-            }
-            else if (Input.GetKey(KeyCode.D))
-            {
-                moveInput = 1f;
-            }
+                animator.SetFloat("Speed", 1f);
 
-            // 入力があれば移動方向を変更
-            if (moveInput != 0f)
-            {
-                dashDirection = moveInput;
+                animator.SetFloat(
+                    "VerticalSpeed",
+                    rb.linearVelocity.y
+                );
 
+<<<<<<< HEAD
+                animator.SetBool(
+                    "IsGrounded",
+                    isGrounded
+                );
+=======
                 if (spriteRenderer != null)
                 {
                     spriteRenderer.flipX = dashDirection < 0f;
@@ -120,12 +271,17 @@ public class PlayerMovement : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 jumpRequested = true;
+<<<<<<< HEAD
+=======
+                GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
+>>>>>>> origin/backup-20261015
+>>>>>>> origin/save-main-project
             }
 
             return;
         }
 
-        // 攻撃中は移動・ジャンプ・反転の入力を受け付けない
+        // 攻撃中は操作できない
         if (IsAttacking())
         {
             moveInput = 0f;
@@ -135,7 +291,6 @@ public class PlayerMovement : MonoBehaviour
 
         moveInput = 0f;
 
-        // 左右移動
         if (Input.GetKey(KeyCode.A))
         {
             moveInput = -1f;
@@ -145,8 +300,8 @@ public class PlayerMovement : MonoBehaviour
             moveInput = 1f;
         }
 
-        // 移動方向に合わせて向きを変更
-        if (spriteRenderer != null)
+        // 向き変更
+        if (spriteRenderer != null && isGrounded)
         {
             if (moveInput < 0f)
             {
@@ -167,25 +322,17 @@ public class PlayerMovement : MonoBehaviour
     }
 
     // =========================
-    // 移動・地面判定・アニメーション
+    // 移動・地面判定
     // =========================
 
     void FixedUpdate()
     {
-        // Rigidbody2Dがなければ処理しない
         if (rb == null)
-        {
             return;
-        }
 
-
-        // -------------------------
-        // 1. 地面判定
-        // -------------------------
-
+        // 地面判定
         if (groundCheck != null)
         {
-            // 足元の円が床に触れているか調べる
             isGrounded = Physics2D.OverlapCircle(
                 groundCheck.position,
                 groundCheckRadius,
@@ -194,22 +341,15 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            // GroundCheckが未設定なら接地していない扱い
             isGrounded = false;
         }
 
-        // =========================
-        // 高速移動中の処理
-        // =========================
-
+        // 回避中
         if (isDashing)
         {
-            // 自動高速移動
-            rb.linearVelocity = new Vector2(
-                dashDirection * dashSpeed,
-                rb.linearVelocity.y
-            );
+            jumpRequested = false;
 
+<<<<<<< HEAD
             // ジャンプ
             if (jumpRequested)
             {
@@ -227,6 +367,12 @@ public class PlayerMovement : MonoBehaviour
             }
 
             // アニメーション設定
+=======
+            // 横方向の速度は回避処理に任せる
+            // Y方向は重力による物理演算を維持
+            ClampPlayerToArena();
+
+>>>>>>> origin/save-main-project
             if (animator != null)
             {
                 animator.SetFloat("Speed", 1f);
@@ -254,67 +400,111 @@ public class PlayerMovement : MonoBehaviour
                 rb.linearVelocity.y
             );
 
-            //攻撃中にジャンプ入力を保持しない
             jumpRequested = false;
+
+            ClampPlayerToArena();
 
             return;
         }
 
-        // -------------------------
-        // 2. 左右移動
-        // -------------------------
+        // =========================
+        // 加速・減速付き左右移動
+        // =========================
 
-        // 横方向だけ速度を変更する
-        // 縦方向は重力やジャンプの速度を維持する
+        float targetSpeed = moveInput * moveSpeed;
+
+        float acceleration;
+
+        if (isGrounded)
+        {
+            acceleration = moveInput == 0f
+                ? groundDeceleration
+                : groundAcceleration;
+        }
+        else
+        {
+            acceleration = moveInput == 0f
+                ? airDeceleration
+                : airAcceleration;
+        }
+
+        // ボス戦エリア端の制限
+        if (isBossBattle && bossArena != null)
+        {
+            float colliderHalfWidth = 0f;
+
+            if (playerCollider != null)
+            {
+                colliderHalfWidth = playerCollider.bounds.extents.x;
+            }
+
+            float minX = bossArena.minX + colliderHalfWidth;
+            float maxX = bossArena.maxX - colliderHalfWidth;
+
+            if (minX > maxX)
+            {
+                float centerX = (bossArena.minX + bossArena.maxX) * 0.5f;
+                minX = centerX;
+                maxX = centerX;
+            }
+
+            if (rb.position.x <= minX && moveInput < 0f)
+            {
+                targetSpeed = 0f;
+            }
+            else if (rb.position.x >= maxX && moveInput > 0f)
+            {
+                targetSpeed = 0f;
+            }
+        }
+
+        float newSpeed = Mathf.MoveTowards(
+            rb.linearVelocity.x,
+            targetSpeed,
+            acceleration * Time.fixedDeltaTime
+        );
+
         rb.linearVelocity = new Vector2(
-            moveInput * moveSpeed,
+            newSpeed,
             rb.linearVelocity.y
         );
 
-
-        // -------------------------
-        // 3. ジャンプ
-        // -------------------------
-
+        // ジャンプ
         if (jumpRequested)
         {
-            // 地面にいる場合だけジャンプ
             if (isGrounded)
             {
                 rb.linearVelocity = new Vector2(
                     rb.linearVelocity.x,
                     jumpForce
                 );
+<<<<<<< HEAD
                 GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
                 // ジャンプ直後は空中扱い
+=======
+
+>>>>>>> origin/save-main-project
                 isGrounded = false;
             }
 
-            // ジャンプ入力をリセット
             jumpRequested = false;
         }
 
+        ClampPlayerToArena();
 
-        // -------------------------
-        // 4. Animatorに状態を渡す
-        // -------------------------
-
+        // アニメーション
         if (animator != null)
         {
-            // 移動入力を渡す
-            // 空中でも横移動できるように、入力値自体は維持する
             animator.SetFloat(
                 "Speed",
                 Mathf.Abs(moveInput)
             );
 
-            // 上昇中はプラス、下降中はマイナス
             animator.SetFloat(
                 "VerticalSpeed",
                 rb.linearVelocity.y
             );
 
-            // 地面にいるかどうかを渡す
             animator.SetBool(
                 "IsGrounded",
                 isGrounded
@@ -322,33 +512,32 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-
     // =========================
-    // Sceneビューで判定範囲を表示
+    // Sceneビュー判定表示
     // =========================
 
     void OnDrawGizmosSelected()
     {
-        if (groundCheck == null)
+        if (groundCheck != null)
         {
-            return;
+            Gizmos.color = Color.yellow;
+
+            Gizmos.DrawWireSphere(
+                groundCheck.position,
+                groundCheckRadius
+            );
         }
-
-        // 選択時に黄色い円で判定位置を表示
-        Gizmos.color = Color.yellow;
-
-        Gizmos.DrawWireSphere(
-            groundCheck.position,
-            groundCheckRadius
-        );
     }
 
-    // 攻撃中、または攻撃ステートへの遷移中か確認する
+    // =========================
+    // 攻撃中か確認
+    // =========================
+
     private bool IsAttacking()
     {
-        if (animator == null) return false;
+        if (animator == null)
+            return false;
 
-        // 現在再生しているステートを確認
         AnimatorStateInfo current =
             animator.GetCurrentAnimatorStateInfo(0);
 
@@ -358,7 +547,6 @@ public class PlayerMovement : MonoBehaviour
             return true;
         }
 
-        // 攻撃アニメーションへの切り替え中も操作を止める
         if (animator.IsInTransition(0))
         {
             AnimatorStateInfo next =
@@ -375,55 +563,184 @@ public class PlayerMovement : MonoBehaviour
     }
 
     // =========================
-    // 高速移動開始
+    // 時間をかけて回避移動
     // =========================
 
-    public void StartDash(float speed, float animationSpeed)
+    public IEnumerator StartDodge(
+        float distance,
+        float duration)
     {
-        if (isDashing) return;
+        if (!CanStartDodge)
+            yield break;
+
+        int dodgeLayer =
+            LayerMask.NameToLayer("PlayerDodge");
+
+        if (dodgeLayer == -1)
+        {
+            Debug.LogError(
+                "PlayerDodgeレイヤーがありません！"
+            );
+
+            yield break;
+        }
+
+        if (rb == null)
+        {
+            Debug.LogError(
+                "回避失敗：Rigidbody2Dがありません"
+            );
+
+            yield break;
+        }
+
+        distance = Mathf.Max(0f, distance);
+        duration = Mathf.Max(0.01f, duration);
 
         isDashing = true;
 
-        dashSpeed = speed;
+        // 元のLayerを保存
+        layerObjects =
+            GetComponentsInChildren<Transform>(true);
 
-        // 現在向いている方向を取得
+        originalLayers =
+            new int[layerObjects.Length];
+
+        for (int i = 0; i < layerObjects.Length; i++)
+        {
+            originalLayers[i] =
+                layerObjects[i].gameObject.layer;
+
+            layerObjects[i].gameObject.layer =
+                dodgeLayer;
+        }
+
+        // 回避方向
+        float direction = 1f;
+
         if (spriteRenderer != null)
         {
-            dashDirection = spriteRenderer.flipX ? -1f : 1f;
-        }
-        else
-        {
-            dashDirection = 1f;
+            direction =
+                spriteRenderer.flipX ? -1f : 1f;
         }
 
-        // アニメーション速度を保存
-        if (animator != null)
-        {
-            originalAnimatorSpeed = animator.speed;
-
-            // アニメーションを高速化
-            animator.speed = animationSpeed;
-        }
+        // 横方向だけリセット
+        // 縦方向の速度は維持する
+        rb.linearVelocity = new Vector2(
+            0f,
+            rb.linearVelocity.y
+        );
 
         jumpRequested = false;
+
+        // 壁判定
+        ContactFilter2D filter =
+            new ContactFilter2D();
+
+        filter.SetLayerMask(dodgeObstacleLayer);
+        filter.useTriggers = false;
+
+        RaycastHit2D[] hits =
+            new RaycastHit2D[10];
+
+        int hitCount = rb.Cast(
+            new Vector2(direction, 0f),
+            filter,
+            hits,
+            distance
+        );
+
+        float actualDistance = distance;
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            if (hits[i].collider != null)
+            {
+                actualDistance = Mathf.Min(
+                    actualDistance,
+                    Mathf.Max(
+                        0f,
+                        hits[i].distance - 0.02f
+                    )
+                );
+            }
+        }
+
+        Debug.Log(
+            "【回避移動開始】" +
+            "設定距離=" + distance +
+            " 移動時間=" + duration +
+            " 実際の移動距離=" + actualDistance
+        );
+
+        // 回避速度
+        float dodgeSpeed = actualDistance / duration;
+
+        // 横方向に速度を設定
+        // Y方向は重力に任せる
+        rb.linearVelocity = new Vector2(
+            direction * dodgeSpeed,
+            rb.linearVelocity.y
+        );
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", 1f);
+        }
+
+        // 回避時間
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.fixedDeltaTime;
+
+            yield return new WaitForFixedUpdate();
+        }
+
+        // 回避終了時に横方向の速度を停止
+        rb.linearVelocity = new Vector2(
+            0f,
+            rb.linearVelocity.y
+        );
     }
 
     // =========================
-    // 高速移動終了
+    // 瞬間回避終了
     // =========================
+
     public void EndDash()
     {
-        if (!isDashing) return;
+        if (!isDashing)
+            return;
 
         isDashing = false;
 
-        // アニメーション速度を元に戻す
-        if (animator != null)
+        // クールタイム開始
+        nextDodgeTime = Time.time + dodgeCooldown;
+
+        Debug.Log(
+            "回避クールタイム開始：" +
+            dodgeCooldown + "秒"
+        );
+
+        // 元のLayerに戻す
+        if (layerObjects != null &&
+            originalLayers != null)
         {
-            animator.speed = originalAnimatorSpeed;
+            for (int i = 0; i < layerObjects.Length; i++)
+            {
+                if (layerObjects[i] != null)
+                {
+                    layerObjects[i].gameObject.layer =
+                        originalLayers[i];
+                }
+            }
         }
 
-        // 横方向の速度をリセット
+        layerObjects = null;
+        originalLayers = null;
+
         if (rb != null)
         {
             rb.linearVelocity = new Vector2(
@@ -439,5 +756,7 @@ public class PlayerMovement : MonoBehaviour
         {
             animator.SetFloat("Speed", 0f);
         }
+
+        ClampPlayerToArena();
     }
 }

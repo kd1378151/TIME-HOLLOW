@@ -1,3 +1,4 @@
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -7,10 +8,13 @@ using UnityEngine.SceneManagement;
 public class GameMaster : MonoBehaviour
 {
     #region Prefabs
+
     [SerializeField] private GameObject m_appRootPrefab;
+
     #endregion
 
     #region Variables
+
     public bool m_timerEnabled = true;
 
     public Slider m_timeSlider;
@@ -36,7 +40,6 @@ public class GameMaster : MonoBehaviour
     private bool m_isStarting = true;
     private PlayerAttack m_playerAttack;
 
-
     private bool m_isCountDown = true;
     private bool m_isTimeOver = false;
     private float m_times = 0;
@@ -50,9 +53,11 @@ public class GameMaster : MonoBehaviour
 
     // プレイヤーのパラメータを取得
     private PlayerStatus m_playerStatus;
+
     #endregion
 
     #region Unity Methods
+
     void Start()
     {
         SceneFlowManager manager =
@@ -104,6 +109,7 @@ public class GameMaster : MonoBehaviour
                 m_isEndSceneLoading = true;
                 StartCoroutine(LoadExpeditionEnd());
             }
+
             return;
         }
 
@@ -112,7 +118,10 @@ public class GameMaster : MonoBehaviour
             TimerUpdate();
         }
     }
+
     #endregion
+
+    #region Timer
 
     void TimerUpdate()
     {
@@ -144,10 +153,9 @@ public class GameMaster : MonoBehaviour
                 ? Mathf.Clamp01(m_dispayTime / maxTime)
                 : 0f;
 
-            float threshold = Mathf.Clamp01(m_timerColorChangeThreshold);
+            float threshold =
+                Mathf.Clamp01(m_timerColorChangeThreshold);
 
-            // 指定した割合までは通常色を維持し、
-            // そこから時間切れに向かって低HP色へ変化
             float colorRatio = threshold > 0f
                 ? Mathf.Clamp01(ratio / threshold)
                 : (ratio > 0f ? 1f : 0f);
@@ -218,6 +226,10 @@ public class GameMaster : MonoBehaviour
         }
     }
 
+    #endregion
+
+    #region AppRoot
+
     void CreateAppRoot()
     {
         if (m_appRootPrefab != null)
@@ -225,6 +237,10 @@ public class GameMaster : MonoBehaviour
             Instantiate(m_appRootPrefab);
         }
     }
+
+    #endregion
+
+    #region Menu
 
     void ShowSelectMenu(bool isShow = true)
     {
@@ -238,56 +254,39 @@ public class GameMaster : MonoBehaviour
         }
     }
 
+    #endregion
+
+    #region Scene Transition
+
+    // 探索終了時のシーン切り替え
+
     private IEnumerator LoadExpeditionEnd()
     {
-        // 現在の画面を暗くする
         if (m_selectMenu != null)
+        {
             m_selectMenu.SetActive(false);
-
-        // 暗転用パネルを探す
-        // ※このパネルは現在のゲームシーンにも必要です
-        Image fadePanel = null;
-        Canvas[] canvases = FindObjectsByType<Canvas>();
-        foreach (Canvas canvas in canvases)
-        {
-            Transform panel = canvas.transform.Find("FadePanel");
-            if (panel != null)
-            {
-                fadePanel = panel.GetComponent<Image>();
-                if (fadePanel != null)
-                    break;
-            }
         }
 
-        if (fadePanel != null)
+        if (SceneFlowManager.Instance != null)
         {
-            SetFadePanelOnTop(fadePanel);
-            Color color = fadePanel.color;
-            color.a = 0f;
-            fadePanel.color = color;
-            fadePanel.gameObject.SetActive(true);
-
-            float duration = 0.5f;
-            float elapsed = 0f;
-
-            while (elapsed < duration)
-            {
-                elapsed += Time.deltaTime;
-                color.a = Mathf.Clamp01(elapsed / duration);
-                fadePanel.color = color;
-                yield return null;
-            }
-
-            color.a = 1f;
-            fadePanel.color = color;
+            SceneFlowManager.Instance.LoadExpeditionEndScene();
+        }
+        else
+        {
+            Debug.LogWarning("SceneFlowManagerが見つかりません。");
+            SceneManager.LoadScene("ExpeditionEnd");
         }
 
-        SceneManager.LoadScene("ExpeditionEnd");
+        yield break;
     }
 
+    #endregion
+
+    #region Fade In
+
+    // ゲーム開始時に黒から徐々に明るくする
     private IEnumerator FadeInAndBeginExploration()
     {
-        // 暗転パネルを探す
         Image fadePanel = null;
 
         Canvas[] canvases = FindObjectsByType<Canvas>();
@@ -305,7 +304,6 @@ public class GameMaster : MonoBehaviour
             }
         }
 
-        // パネルがあれば、黒から透明へ変化させる
         if (fadePanel != null)
         {
             SetFadePanelOnTop(fadePanel);
@@ -333,6 +331,7 @@ public class GameMaster : MonoBehaviour
 
             color.a = 0f;
             fadePanel.color = color;
+
             fadePanel.gameObject.SetActive(false);
         }
         else
@@ -351,6 +350,29 @@ public class GameMaster : MonoBehaviour
 
         m_isStarting = false;
     }
+
+    // 暗転パネルを画面の最前面に表示する
+    private void SetFadePanelOnTop(Image fadePanel)
+    {
+        if (fadePanel == null) return;
+
+        Canvas fadeCanvas = fadePanel.GetComponent<Canvas>();
+
+        if (fadeCanvas == null)
+        {
+            fadeCanvas =
+                fadePanel.gameObject.AddComponent<Canvas>();
+        }
+
+        fadeCanvas.overrideSorting = true;
+        fadeCanvas.sortingOrder = 32767;
+
+        fadePanel.transform.SetAsLastSibling();
+    }
+
+    #endregion
+
+    #region Attack Time Reduction
 
     // 攻撃時に探索時間を減らす
     public void ReduceExplorationTime(float reduction)
@@ -396,16 +418,23 @@ public class GameMaster : MonoBehaviour
         if (!CanAttack1()) return false;
 
         ReduceExplorationTime(attack1TimeReduction);
+
         return true;
     }
 
+    // 強攻撃
     public bool ReduceAttack2Time()
     {
         if (!CanAttack2()) return false;
 
         ReduceExplorationTime(attack2TimeReduction);
+
         return true;
     }
+
+    #endregion
+
+    #region Timer Display
 
     private void TimerUpdateDisplay()
     {
@@ -424,7 +453,8 @@ public class GameMaster : MonoBehaviour
                 ? Mathf.Clamp01(m_dispayTime / maxTime)
                 : 0f;
 
-            float threshold = Mathf.Clamp01(m_timerColorChangeThreshold);
+            float threshold =
+                Mathf.Clamp01(m_timerColorChangeThreshold);
 
             float colorRatio = threshold > 0f
                 ? Mathf.Clamp01(ratio / threshold)
@@ -449,6 +479,10 @@ public class GameMaster : MonoBehaviour
         }
     }
 
+    #endregion
+
+    #region Skill Time Reduction
+
     // スキル発動時の探索時間消費
     public bool TryReduceSkillTime(float reduction)
     {
@@ -463,24 +497,5 @@ public class GameMaster : MonoBehaviour
         return true;
     }
 
-    // 暗転パネルを画面の最前面に表示する
-    private void SetFadePanelOnTop(Image fadePanel)
-    {
-        if (fadePanel == null) return;
-
-        // FadePanel専用のCanvasを設定
-        Canvas fadeCanvas = fadePanel.GetComponent<Canvas>();
-
-        if (fadeCanvas == null)
-        {
-            fadeCanvas = fadePanel.gameObject.AddComponent<Canvas>();
-        }
-
-        // 他のCanvasより前に表示
-        fadeCanvas.overrideSorting = true;
-        fadeCanvas.sortingOrder = 32767;
-
-        // 同じCanvas内でも最後に表示
-        fadePanel.transform.SetAsLastSibling();
-    }
+    #endregion
 }

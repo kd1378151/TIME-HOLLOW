@@ -9,7 +9,7 @@ public class PlayerExperience : MonoBehaviour
     public int currentExperience = 0;
 
     // 経験値の最大所持数
-    public const int MaxExperience = 1000;
+    public const int MaxExperience = 10000;
 
     // シーンを切り替えても保持する経験値
     public static int SavedExperience { get; private set; }

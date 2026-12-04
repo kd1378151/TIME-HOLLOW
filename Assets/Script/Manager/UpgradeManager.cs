@@ -33,25 +33,26 @@ public class UpgradeManager : MonoBehaviour
     [Header("カウント時間")]
     public float countDuration = 0.5f;
 
-    [Header("スキル初期値（Inspectorで変更可能）")]
+    // =========================
+    // スキル初期値
+    // =========================
 
     [Header("攻撃スキル")]
     public float initialAttackSkillCost = 30f;
     public float initialAttackSkillDuration = 60f;
     public float initialAttackSkillMultiplier = 1.5f;
 
-    [Header("高速移動スキル")]
-    public float initialDashSkillCost = 10f;
-    public float initialDashSkillDuration = 4f;
-    public float initialDashSkillSpeed = 12f;
-    public float initialDashAnimatorSpeed = 1.8f;
+    [Header("瞬間回避スキル")]
+    public float initialDashSkillCost = 5f;
+    public float initialDashSkillDistance = 2f;
+    public float initialDashSkillMoveDuration = 0.15f;
 
     [Header("防御スキル")]
-    public float initialDefenseSkillCost = 10f;
-    public float initialDefenseSkillDuration = 5f;
+    public float initialDefenseSkillCost = 30f;
+    public float initialDefenseSkillDuration = 30f;
 
     [Range(0f, 0.9f)]
-    public float initialDefenseDamageReduction = 0.3f;
+    public float initialDefenseDamageReduction = 0.25f;
 
     private UpgradeNode selectedNode;
 
@@ -71,28 +72,26 @@ public class UpgradeManager : MonoBehaviour
         displayedExperience =
             PlayerExperience.SavedExperience;
 
-        // スキルの初期値をInspector設定から適用
         PlayerUpgradeData.InitializeSkillDefaults(
             initialAttackSkillCost,
             initialAttackSkillDuration,
             initialAttackSkillMultiplier,
+
             initialDashSkillCost,
-            initialDashSkillDuration,
-            initialDashSkillSpeed,
-            initialDashAnimatorSpeed,
+            initialDashSkillDistance,
+            initialDashSkillMoveDuration,
+
             initialDefenseSkillCost,
             initialDefenseSkillDuration,
             initialDefenseDamageReduction
         );
 
-        // 各パネルを初期化
         foreach (UpgradeNode node in allNodes)
         {
             if (node != null)
                 node.Initialize(this);
         }
 
-        // ボタン設定
         if (upgradeButton != null)
         {
             upgradeButton.onClick.RemoveListener(
@@ -104,12 +103,21 @@ public class UpgradeManager : MonoBehaviour
             );
         }
 
-        // 初期表示
         UpdateExperienceText();
         UpdateStatusText();
 
         ClearSelection();
         UpdateAllNodes();
+
+        Debug.Log(
+            "【スキル初期設定】" +
+            "回避消費時間=" +
+            PlayerUpgradeData.DashSkillTimeCost +
+            " 距離=" +
+            PlayerUpgradeData.DashSkillDistance +
+            " 移動時間=" +
+            PlayerUpgradeData.DashSkillMoveDuration
+        );
     }
 
     // =========================
@@ -157,7 +165,7 @@ public class UpgradeManager : MonoBehaviour
     }
 
     // =========================
-    // 選択中パネルの表示更新
+    // 選択中パネル表示
     // =========================
 
     private void RefreshSelectedUI()
@@ -172,11 +180,9 @@ public class UpgradeManager : MonoBehaviour
         bool purchased = selectedNode.IsPurchased;
         bool available = selectedNode.IsAvailable;
 
-        // RELEASE専用ボタンは一旦非表示
         if (releaseButtonArea != null)
             releaseButtonArea.SetActive(false);
 
-        // 解放済み＆未購入の場合だけボタンを表示
         bool showUpgradeButton =
             unlocked && !purchased;
 
@@ -193,16 +199,14 @@ public class UpgradeManager : MonoBehaviour
                 selectedNode.experienceCost;
         }
 
-        // ボタン文字
         if (actionButtonText != null)
         {
-            if (selectedNode.isReleaseNode)
-                actionButtonText.text = "RELEASE";
-            else
-                actionButtonText.text = "UPGRADE";
+            actionButtonText.text =
+                selectedNode.isReleaseNode
+                ? "RELEASE"
+                : "UPGRADE";
         }
 
-        // 必要経験値表示
         bool showCost =
             unlocked &&
             !purchased &&
@@ -227,7 +231,7 @@ public class UpgradeManager : MonoBehaviour
     }
 
     // =========================
-    // 強化・スキル解放実行
+    // 強化・スキル解放
     // =========================
 
     private void ExecuteSelectedAction()
@@ -235,11 +239,9 @@ public class UpgradeManager : MonoBehaviour
         if (selectedNode == null)
             return;
 
-        // 未解放なら実行しない
         if (!selectedNode.IsUnlocked)
             return;
 
-        // 購入済みなら実行しない
         if (selectedNode.IsPurchased)
             return;
 
@@ -248,16 +250,11 @@ public class UpgradeManager : MonoBehaviour
 
         int cost = selectedNode.experienceCost;
 
-        // 経験値消費
         if (!PlayerExperience.TrySpendExperience(cost))
         {
             RefreshSelectedUI();
             return;
         }
-
-        // =========================
-        // スキル解放
-        // =========================
 
         if (selectedNode.isReleaseNode)
         {
@@ -272,33 +269,20 @@ public class UpgradeManager : MonoBehaviour
         }
         else
         {
-            // 強化前の数値
             int oldHP = PlayerUpgradeData.MaxHP;
             int oldAttack = PlayerUpgradeData.AttackPower1;
 
             float oldTime =
                 PlayerUpgradeData.MaxExplorationTime;
 
-            // =========================
-            // 強化処理
-            // =========================
-
             switch (selectedNode.upgradeType)
             {
-                // =====================
-                // HP強化
-                // =====================
-
                 case UpgradeNode.UpgradeType.HP:
 
                     PlayerUpgradeData.MaxHP +=
                         selectedNode.hpAmount;
 
                     break;
-
-                // =====================
-                // 攻撃力強化
-                // =====================
 
                 case UpgradeNode.UpgradeType.Attack:
 
@@ -310,21 +294,12 @@ public class UpgradeManager : MonoBehaviour
 
                     break;
 
-                // =====================
-                // 探索時間強化
-                // =====================
-
                 case UpgradeNode.UpgradeType.ExplorationTime:
 
                     PlayerUpgradeData.MaxExplorationTime +=
                         selectedNode.timeAmount;
 
                     break;
-
-                // =====================
-                // 攻撃スキル強化
-                // 消費時間減少 ＋ 効果アップ
-                // =====================
 
                 case UpgradeNode.UpgradeType.AttackSkillAll:
 
@@ -335,24 +310,20 @@ public class UpgradeManager : MonoBehaviour
 
                     break;
 
-                // =====================
-                // 高速移動スキル強化
-                // 消費時間減少 ＋ 移動速度アップ
-                // =====================
-
+                // 瞬間回避強化：消費時間のみ減少
                 case UpgradeNode.UpgradeType.DashSkillAll:
 
-                    PlayerUpgradeData.UpgradeDashSkill(
-                        selectedNode.dashSkillCostReduction,
-                        selectedNode.dashSkillSpeedAmount
+                    PlayerUpgradeData.UpgradeDashSkillCost(
+                        selectedNode.dashSkillCostReduction
+                    );
+
+                    Debug.Log(
+                        "【瞬間回避強化完了】" +
+                        "消費時間=" +
+                        PlayerUpgradeData.DashSkillTimeCost
                     );
 
                     break;
-
-                // =====================
-                // 防御スキル強化
-                // 消費時間減少 ＋ ダメージ軽減アップ
-                // =====================
 
                 case UpgradeNode.UpgradeType.DefenseSkillAll:
 
@@ -364,7 +335,6 @@ public class UpgradeManager : MonoBehaviour
                     break;
             }
 
-            // ステータス表示アニメーション
             StartStatusCount(
                 oldHP,
                 oldAttack,
@@ -376,30 +346,13 @@ public class UpgradeManager : MonoBehaviour
             );
         }
 
-        // =========================
-        // 購入済みにする
-        // =========================
-
         PlayerUpgradeData.MarkPurchased(
             selectedNode.nodeId
         );
 
-        // =========================
-        // 経験値表示更新
-        // =========================
-
         StartExperienceCount();
 
-        // =========================
-        // 全パネル更新
-        // =========================
-
         UpdateAllNodes();
-
-        // =========================
-        // 選択中パネル更新
-        // =========================
-
         RefreshSelectedUI();
     }
 
@@ -429,10 +382,6 @@ public class UpgradeManager : MonoBehaviour
         }
     }
 
-    // =========================
-    // 経験値カウント開始
-    // =========================
-
     private void StartExperienceCount()
     {
         if (expCoroutine != null)
@@ -442,10 +391,6 @@ public class UpgradeManager : MonoBehaviour
             CountExperience()
         );
     }
-
-    // =========================
-    // 経験値カウント
-    // =========================
 
     private IEnumerator CountExperience()
     {
@@ -458,7 +403,6 @@ public class UpgradeManager : MonoBehaviour
         {
             displayedExperience = target;
             UpdateExperienceText();
-
             expCoroutine = null;
             yield break;
         }
@@ -487,22 +431,16 @@ public class UpgradeManager : MonoBehaviour
     }
 
     // =========================
-    // ステータス表示初期化
+    // ステータス表示
     // =========================
 
     private void UpdateStatusText()
     {
         if (hpText != null)
-        {
-            hpText.text =
-                PlayerUpgradeData.MaxHP.ToString();
-        }
+            hpText.text = PlayerUpgradeData.MaxHP.ToString();
 
         if (attackText != null)
-        {
-            attackText.text =
-                PlayerUpgradeData.AttackPower1.ToString();
-        }
+            attackText.text = PlayerUpgradeData.AttackPower1.ToString();
 
         if (timeText != null)
         {

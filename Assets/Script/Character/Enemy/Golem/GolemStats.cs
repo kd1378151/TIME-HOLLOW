@@ -13,6 +13,10 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
     private GolemAttackHitbox attackHitbox;
     private GolemChase golemChase;
 
+    // 経験値関連
+    private EnemyExperience enemyExperience;
+    private PlayerExperience playerExperience;
+
     private bool isDead = false;
 
     public bool IsDead => isDead;
@@ -27,6 +31,12 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
         attackHitbox = GetComponentInChildren<GolemAttackHitbox>(true);
         golemChase = GetComponent<GolemChase>();
         damageFlash = GetComponentInChildren<DamageFlash>();
+
+        // ゴーレムの獲得経験値を取得
+        enemyExperience = GetComponent<EnemyExperience>();
+
+        // プレイヤーの経験値管理スクリプトを取得
+        playerExperience = FindAnyObjectByType<PlayerExperience>();
     }
 
     private void Start()
@@ -64,6 +74,33 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
         isDead = true;
 
         Debug.Log("ゴーレム死亡");
+
+        // =========================
+        // 経験値を獲得
+        // =========================
+
+        if (enemyExperience != null && playerExperience != null)
+        {
+            int reward = enemyExperience.experienceReward;
+
+            playerExperience.AddExperience(reward);
+
+            Debug.Log("ゴーレム討伐！獲得経験値：" + reward);
+        }
+        else
+        {
+            if (enemyExperience == null)
+            {
+                Debug.LogWarning(
+                    "EnemyExperienceがゴーレムに設定されていません！");
+            }
+
+            if (playerExperience == null)
+            {
+                Debug.LogWarning(
+                    "PlayerExperienceが見つかりません！");
+            }
+        }
 
         // 移動・追跡AIを停止
         if (golemChase != null)

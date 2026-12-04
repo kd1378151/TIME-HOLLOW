@@ -1,6 +1,7 @@
 
 using UnityEngine;
 
+[DefaultExecutionOrder(100)]
 public class GolemChase : MonoBehaviour
 {
     [Header("追いかける設定")]
@@ -38,7 +39,10 @@ public class GolemChase : MonoBehaviour
 
     private Rigidbody2D rb;
     private Animator animator;
+    private SpriteRenderer spriteRenderer;
+
     private Vector3 originalScale;
+    private bool originalFlipX;
 
     private Vector2 patrolStartPosition;
     private int patrolDirection = 1;
@@ -48,63 +52,77 @@ public class GolemChase : MonoBehaviour
 
     private bool wasPlayerDetected = false;
 
+    private EnemyReturnController returnController;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
 
+        returnController = GetComponent<EnemyReturnController>();
+
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
         originalScale = transform.localScale;
+
+        if (spriteRenderer != null)
+            originalFlipX = spriteRenderer.flipX;
+
         patrolStartPosition = transform.position;
 
         patrolWaitTimer = patrolWaitTime;
 
-        // 攻撃判定はColliderを無効にする
         if (attackHitbox != null)
         {
             GolemAttackHitbox hitbox =
                 attackHitbox.GetComponent<GolemAttackHitbox>();
 
             if (hitbox != null)
-            {
                 hitbox.EndAttackHit();
-            }
             else
-            {
                 attackHitbox.SetActive(false);
-            }
         }
 
         UpdateMovementAnimation(false);
     }
 
-
     void Update()
     {
-        if (player == null || rb == null) return;
+        if (player == null || rb == null)
+            return;
 
-        float distanceX = player.position.x - transform.position.x;
+        float distanceX =
+            player.position.x - transform.position.x;
+
         float distance = Mathf.Abs(distanceX);
 
-        float facingDirection = Mathf.Sign(transform.localScale.x);
-        bool isInFront = distanceX * facingDirection > 0f;
-
-        bool playerDetected =
-            isInFront && distance <= detectionRange;
-
-        // 発見マーク
-        if (playerDetected && !wasPlayerDetected)
+        // 帰還中
+        if (returnController != null)
         {
-            Debug.Log("ゴーレムがプレイヤーを発見しました");
+            if (returnController.IsReturning)
+                return;
 
-            if (enemyAlert != null)
+            // 帰還完了
+            if (returnController.ConsumeReturnCompleted())
             {
-                enemyAlert.ShowAlert();
+                currentState = GolemState.Patrol;
+
+                patrolStartPosition = transform.position;
+
+                patrolDirection = 1;
+
+                patrolWaitTimer = patrolWaitTime;
+
+                FaceDirection(patrolDirection);
+
+                return;
             }
         }
 
-        wasPlayerDetected = playerDetected;
-
-        // 攻撃中は行動を変更しない
+        // 攻撃中
         if (currentState == GolemState.Attack)
         {
             StopHorizontalMovement();
@@ -112,7 +130,7 @@ public class GolemChase : MonoBehaviour
             return;
         }
 
-        // クールダウン処理
+        // クールダウン中
         if (currentState == GolemState.Cooldown)
         {
             cooldownTimer -= Time.deltaTime;
@@ -122,7 +140,15 @@ public class GolemChase : MonoBehaviour
 
             if (cooldownTimer <= 0f)
             {
-                if (distance <= detectionRange)
+                if (returnController != null &&
+                    returnController.CheckReturn(player))
+                    return;
+
+                bool canDetect =
+                    returnController == null ||
+                    returnController.CanDetectPlayer(player);
+
+                if (distance <= detectionRange && canDetect)
                 {
                     currentState = GolemState.Chase;
                 }
@@ -136,7 +162,41 @@ public class GolemChase : MonoBehaviour
             return;
         }
 
-        // プレイヤーを発見したら追尾または攻撃
+        // 追尾中に帰還範囲を出たら帰還開始
+        if (currentState == GolemState.Chase &&
+            returnController != null &&
+            returnController.CheckReturn(player))
+        {
+            return;
+        }
+
+        bool insideReturnRange =
+            returnController == null ||
+            returnController.CanDetectPlayer(player);
+
+        float facingDirection =
+            Mathf.Sign(transform.localScale.x);
+
+        bool isInFront =
+            distanceX * facingDirection > 0f;
+
+        bool playerDetected =
+            isInFront &&
+            distance <= detectionRange &&
+            insideReturnRange;
+
+        // 発見マーク
+        if (playerDetected && !wasPlayerDetected)
+        {
+            Debug.Log("ゴーレムがプレイヤーを発見しました");
+
+            if (enemyAlert != null)
+                enemyAlert.ShowAlert();
+        }
+
+        wasPlayerDetected = playerDetected;
+
+        // プレイヤーを発見
         if (playerDetected)
         {
             FaceDirection(Mathf.Sign(distanceX));
@@ -154,17 +214,14 @@ public class GolemChase : MonoBehaviour
         {
             case GolemState.Idle:
 
-                // 待機時間をカウント
                 patrolWaitTimer -= Time.deltaTime;
 
                 if (patrolWaitTimer <= 0f)
                 {
-                    // 待機終了後に反転
                     patrolDirection *= -1;
 
                     FaceDirection(patrolDirection);
 
-                    // 現在位置を次の徘徊開始位置にする
                     patrolStartPosition = transform.position;
 
                     currentState = GolemState.Patrol;
@@ -173,6 +230,8 @@ public class GolemChase : MonoBehaviour
                 break;
 
             case GolemState.Patrol:
+
+                FaceDirection(patrolDirection);
 
                 float patrolLimit =
                     patrolStartPosition.x +
@@ -185,11 +244,9 @@ public class GolemChase : MonoBehaviour
 
                 if (reachedEdge)
                 {
-                    // 移動を停止
                     StopHorizontalMovement();
                     UpdateMovementAnimation(false);
 
-                    // 待機状態に移行
                     patrolWaitTimer = patrolWaitTime;
                     currentState = GolemState.Idle;
                 }
@@ -199,23 +256,24 @@ public class GolemChase : MonoBehaviour
             case GolemState.Chase:
 
                 if (distance <= attackRange)
-                {
                     StartAttack();
-                }
-                else if (distance > detectionRange)
-                {
-                    currentState = GolemState.Idle;
-                    patrolWaitTimer = patrolWaitTime;
-                }
 
                 break;
         }
     }
 
-
     void FixedUpdate()
     {
-        if (rb == null) return;
+        if (rb == null)
+            return;
+
+        // 帰還中はEnemyReturnControllerに移動を任せる
+        if (returnController != null &&
+            returnController.IsReturning)
+        {
+            UpdateMovementAnimation(true);
+            return;
+        }
 
         switch (currentState)
         {
@@ -225,17 +283,20 @@ public class GolemChase : MonoBehaviour
 
                 StopHorizontalMovement();
                 UpdateMovementAnimation(false);
+
                 break;
 
             case GolemState.Patrol:
+
+                FaceDirection(patrolDirection);
 
                 rb.linearVelocity = new Vector2(
                     patrolDirection * patrolSpeed,
                     rb.linearVelocity.y
                 );
 
-                FaceDirection(patrolDirection);
                 UpdateMovementAnimation(patrolSpeed > 0f);
+
                 break;
 
             case GolemState.Chase:
@@ -268,17 +329,44 @@ public class GolemChase : MonoBehaviour
                     StopHorizontalMovement();
                     UpdateMovementAnimation(false);
                 }
+
                 break;
         }
     }
 
+    // 帰還中も実際の移動方向に合わせて向きを変更
+    void LateUpdate()
+    {
+        if (spriteRenderer != null)
+        {
+            // EnemyReturnControllerによるflipX変更を戻す
+            spriteRenderer.flipX = originalFlipX;
+        }
+
+        if (rb == null || returnController == null)
+            return;
+
+        if (returnController.IsReturning)
+        {
+            float direction = rb.linearVelocity.x;
+
+            if (Mathf.Abs(direction) > 0.01f)
+            {
+                FaceDirection(Mathf.Sign(direction));
+            }
+        }
+    }
+
+    // 向き変更
     void FaceDirection(float direction)
     {
-        if (direction == 0f) return;
+        if (Mathf.Abs(direction) < 0.01f)
+            return;
 
         Vector3 scale = originalScale;
 
-        scale.x = Mathf.Abs(originalScale.x) * direction;
+        scale.x =
+            Mathf.Abs(originalScale.x) * direction;
 
         transform.localScale = scale;
     }
@@ -316,54 +404,46 @@ public class GolemChase : MonoBehaviour
         }
     }
 
-    // 攻撃アニメーション終了時のAnimation Event
     public void FinishAttack()
     {
-        if (currentState != GolemState.Attack) return;
+        if (currentState != GolemState.Attack)
+            return;
 
-        // 念のため攻撃判定を終了
         DisableAttackHitbox();
 
         currentState = GolemState.Cooldown;
+
         cooldownTimer = cooldownDuration;
 
         StopHorizontalMovement();
         UpdateMovementAnimation(false);
     }
 
-    // 攻撃判定ON
     public void EnableAttackHitbox()
     {
-        if (attackHitbox == null) return;
+        if (attackHitbox == null)
+            return;
 
         GolemAttackHitbox hitbox =
             attackHitbox.GetComponent<GolemAttackHitbox>();
 
         if (hitbox != null)
-        {
             hitbox.StartAttackHit();
-        }
         else
-        {
             attackHitbox.SetActive(true);
-        }
     }
 
-    // 攻撃判定OFF
     public void DisableAttackHitbox()
     {
-        if (attackHitbox == null) return;
+        if (attackHitbox == null)
+            return;
 
         GolemAttackHitbox hitbox =
             attackHitbox.GetComponent<GolemAttackHitbox>();
 
         if (hitbox != null)
-        {
             hitbox.EndAttackHit();
-        }
         else
-        {
             attackHitbox.SetActive(false);
-        }
     }
 }

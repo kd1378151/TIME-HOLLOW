@@ -46,9 +46,8 @@ public class UpgradeNode : MonoBehaviour,
     public float attackSkillCostReduction = 5f;
     public float attackSkillMultiplierAmount = 0.3f;
 
-    [Header("高速移動スキル強化")]
+    [Header("瞬間回避スキル強化")]
     public float dashSkillCostReduction = 2f;
-    public float dashSkillSpeedAmount = 2f;
 
     [Header("防御スキル強化")]
     public float defenseSkillCostReduction = 2f;

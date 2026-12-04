@@ -25,28 +25,27 @@ public static class PlayerUpgradeData
     // =========================
 
     public static float AttackSkillTimeCost = 30f;
-    public static float AttackSkillDuration = 60f;
+    public static float AttackSkillDuration = 30f;
     public static float AttackSkillMultiplier = 1.5f;
 
     // =========================
-    // 高速移動スキル
+    // 瞬間回避スキル
     // =========================
 
-    public static float DashSkillTimeCost = 10f;
-    public static float DashSkillDuration = 4f;
-    public static float DashSkillSpeed = 12f;
-    public static float DashAnimatorSpeed = 1.8f;
+    public static float DashSkillTimeCost = 5f;
+    public static float DashSkillDistance = 2f;
+    public static float DashSkillMoveDuration = 0.15f;
 
     // =========================
     // 防御スキル
     // =========================
 
-    public static float DefenseSkillTimeCost = 10f;
-    public static float DefenseSkillDuration = 5f;
-    public static float DefenseDamageReduction = 0.3f;
+    public static float DefenseSkillTimeCost = 30f;
+    public static float DefenseSkillDuration = 30f;
+    public static float DefenseDamageReduction = 0.25f;
 
     // =========================
-    // 初期値設定済みフラグ
+    // 初期化フラグ
     // =========================
 
     private static bool skillDefaultsInitialized = false;
@@ -66,7 +65,7 @@ public static class PlayerUpgradeData
         new HashSet<SkillType>();
 
     // =========================
-    // 初期スキル設定
+    // 初期値設定
     // =========================
 
     public static void InitializeSkillDefaults(
@@ -74,9 +73,8 @@ public static class PlayerUpgradeData
         float attackDuration,
         float attackMultiplier,
         float dashCost,
-        float dashDuration,
-        float dashSpeed,
-        float dashAnimatorSpeed,
+        float dashDistance,
+        float dashMoveDuration,
         float defenseCost,
         float defenseDuration,
         float defenseReduction)
@@ -88,10 +86,9 @@ public static class PlayerUpgradeData
         AttackSkillDuration = attackDuration;
         AttackSkillMultiplier = attackMultiplier;
 
-        DashSkillTimeCost = dashCost;
-        DashSkillDuration = dashDuration;
-        DashSkillSpeed = dashSpeed;
-        DashAnimatorSpeed = dashAnimatorSpeed;
+        DashSkillTimeCost = Mathf.Max(0f, dashCost);
+        DashSkillDistance = Mathf.Max(0f, dashDistance);
+        DashSkillMoveDuration = Mathf.Max(0.01f, dashMoveDuration);
 
         DefenseSkillTimeCost = defenseCost;
         DefenseSkillDuration = defenseDuration;
@@ -101,17 +98,13 @@ public static class PlayerUpgradeData
     }
 
     // =========================
-    // 購入済み確認
+    // 購入状態
     // =========================
 
     public static bool IsPurchased(string nodeId)
     {
         return purchasedNodes.Contains(nodeId);
     }
-
-    // =========================
-    // 購入済みに登録
-    // =========================
 
     public static void MarkPurchased(string nodeId)
     {
@@ -129,10 +122,6 @@ public static class PlayerUpgradeData
     {
         releasedSkills.Add(skill);
     }
-
-    // =========================
-    // スキル解放確認
-    // =========================
 
     public static bool IsSkillReleased(SkillType skill)
     {
@@ -154,11 +143,6 @@ public static class PlayerUpgradeData
         AttackSkillMultiplier += amount;
     }
 
-    // =========================
-    // 攻撃スキル一括強化
-    // 消費時間減少 ＋ 攻撃倍率アップ
-    // =========================
-
     public static void UpgradeAttackSkill(
         float costReduction,
         float powerAmount)
@@ -168,31 +152,14 @@ public static class PlayerUpgradeData
     }
 
     // =========================
-    // 高速移動スキル強化
+    // 瞬間回避スキル強化
+    // 消費時間のみ減少
     // =========================
 
     public static void UpgradeDashSkillCost(float amount)
     {
         DashSkillTimeCost =
             Mathf.Max(0f, DashSkillTimeCost - amount);
-    }
-
-    public static void UpgradeDashSkillSpeed(float amount)
-    {
-        DashSkillSpeed += amount;
-    }
-
-    // =========================
-    // 高速移動スキル一括強化
-    // 消費時間減少 ＋ 移動速度アップ
-    // =========================
-
-    public static void UpgradeDashSkill(
-        float costReduction,
-        float speedAmount)
-    {
-        UpgradeDashSkillCost(costReduction);
-        UpgradeDashSkillSpeed(speedAmount);
     }
 
     // =========================
@@ -215,11 +182,6 @@ public static class PlayerUpgradeData
             );
     }
 
-    // =========================
-    // 防御スキル一括強化
-    // 消費時間減少 ＋ ダメージ軽減率アップ
-    // =========================
-
     public static void UpgradeDefenseSkillAll(
         float costReduction,
         float reductionAmount)
@@ -236,34 +198,26 @@ public static class PlayerUpgradeData
         RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetData()
     {
-        // 基本ステータス
         MaxHP = 100;
         AttackPower1 = 10;
         AttackPower2 = 30;
         MaxExplorationTime = 100f;
 
-        // 攻撃スキル
         AttackSkillTimeCost = 30f;
-        AttackSkillDuration = 60f;
+        AttackSkillDuration = 30f;
         AttackSkillMultiplier = 1.5f;
 
-        // 高速移動スキル
-        DashSkillTimeCost = 10f;
-        DashSkillDuration = 4f;
-        DashSkillSpeed = 12f;
-        DashAnimatorSpeed = 1.8f;
+        DashSkillTimeCost = 5f;
+        DashSkillDistance = 2f;
+        DashSkillMoveDuration = 0.15f;
 
-        // 防御スキル
-        DefenseSkillTimeCost = 10f;
-        DefenseSkillDuration = 5f;
-        DefenseDamageReduction = 0.3f;
+        DefenseSkillTimeCost = 30f;
+        DefenseSkillDuration = 30f;
+        DefenseDamageReduction = 0.25f;
 
         skillDefaultsInitialized = false;
 
-        // 購入状態リセット
         purchasedNodes = new HashSet<string>();
-
-        // 解放状態リセット
         releasedSkills = new HashSet<SkillType>();
     }
 }
