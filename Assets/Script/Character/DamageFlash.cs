@@ -4,20 +4,10 @@ using System.Collections;
 
 public class DamageFlash : MonoBehaviour
 {
-    [Header("点滅させるスプライト")]
     public SpriteRenderer spriteRenderer;
+    public float flashDuration = 0.2f;
 
-    [Header("白く光る時間")]
-    public float flashDuration = 0.1f;
-
-    // 白色点滅用のマテリアル
-    private Material flashMaterial;
-
-    // 元のマテリアル
-    private Material originalMaterial;
-
-    // 点滅処理
-    private Coroutine flashCoroutine;
+    private Color originalColor;
 
     void Awake()
     {
@@ -28,54 +18,30 @@ public class DamageFlash : MonoBehaviour
 
         if (spriteRenderer != null)
         {
-            // 元のマテリアルを保存
-            originalMaterial = spriteRenderer.sharedMaterial;
-
-            // 元のマテリアルを複製して、スプライトの設定を引き継ぐ
-            flashMaterial = new Material(originalMaterial);
-
-            // 白色点滅用のシェーダーに変更
-            flashMaterial.shader = Shader.Find("Custom/WhiteFlashShader");
+            originalColor = spriteRenderer.color;
         }
     }
 
     public void Flash()
     {
-        if (spriteRenderer == null || flashMaterial == null)
+        Debug.Log("DamageFlashが呼ばれました");
+
+        if (spriteRenderer == null)
         {
-            Debug.LogWarning("DamageFlashの設定を確認してください");
+            Debug.LogError("SpriteRendererが取得できません");
             return;
         }
 
-        if (flashCoroutine != null)
-        {
-            StopCoroutine(flashCoroutine);
-        }
-
-        flashCoroutine = StartCoroutine(FlashRoutine());
+        StopAllCoroutines();
+        StartCoroutine(FlashRoutine());
     }
 
     private IEnumerator FlashRoutine()
     {
-        // 白色点滅用マテリアルに変更
-        spriteRenderer.material = flashMaterial;
-
-        flashMaterial.SetFloat("_FlashAmount", 0.2f);
+        spriteRenderer.color = new Color(10f, 10f, 10f, 0.7f);
 
         yield return new WaitForSeconds(flashDuration);
 
-        // 元のマテリアルに戻す
-        spriteRenderer.material = originalMaterial;
-
-        flashCoroutine = null;
-    }
-
-    void OnDestroy()
-    {
-        // 作成したマテリアルを解放
-        if (flashMaterial != null)
-        {
-            Destroy(flashMaterial);
-        }
+        spriteRenderer.color = originalColor;
     }
 }

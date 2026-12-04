@@ -187,7 +187,7 @@ Transform:
   m_GameObject: {fileID: 1473481999727714118}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 81.56, y: -1.28, z: 0}
+  m_LocalPosition: {x: 136.85, y: -3.84, z: 0}
   m_LocalScale: {x: 4, y: 4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -547,7 +547,7 @@ MonoBehaviour:
   hpFill: {fileID: 1415303569840141999}
   normalColor: {r: 0, g: 1, b: 0, a: 1}
   lowHPColor: {r: 1, g: 0, b: 0, a: 1}
-  lowHPThreshold: 0.25
+  lowHPThreshold: 0.3
   offset: {x: 0, y: 2, z: 0}
 --- !u!1 &4074206301402599957
 GameObject:

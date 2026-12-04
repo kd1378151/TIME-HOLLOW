@@ -25,6 +25,10 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
     private bool hasDamagedPlayerThisCharge = false;
 
+    // 経験値関連
+    private EnemyExperience enemyExperience;
+    private PlayerExperience playerExperience;
+
     void Start()
     {
         currentHP = maxHP;
@@ -35,6 +39,12 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
         damageFlash = GetComponentInChildren<DamageFlash>();
         colliders = GetComponentsInChildren<Collider2D>(true);
+
+        // 経験値スクリプト取得
+        enemyExperience = GetComponent<EnemyExperience>();
+
+        // プレイヤーの経験値スクリプト取得
+        playerExperience = FindAnyObjectByType<PlayerExperience>();
     }
 
     // =====================================
@@ -59,13 +69,11 @@ public class BatStats : MonoBehaviour, IEnemyStatus
             Die();
             return;
         }
+
         // 攻撃されたらプレイヤーを発見する
         if (batAI != null)
         {
-            // 気絶中なら気絶を強制解除
             batAI.CancelStunFromAttack();
-
-            // 眠っている場合は起床
             batAI.WakeUpFromAttack();
         }
 
@@ -135,6 +143,30 @@ public class BatStats : MonoBehaviour, IEnemyStatus
         isDead = true;
 
         Debug.Log("コウモリが死亡！");
+
+        // 経験値を獲得
+        if (enemyExperience != null && playerExperience != null)
+        {
+            int reward = enemyExperience.experienceReward;
+
+            playerExperience.AddExperience(reward);
+
+            Debug.Log("コウモリ討伐！獲得経験値：" + reward);
+        }
+        else
+        {
+            if (enemyExperience == null)
+            {
+                Debug.LogWarning(
+                    "EnemyExperienceがコウモリに設定されていません！");
+            }
+
+            if (playerExperience == null)
+            {
+                Debug.LogWarning(
+                    "PlayerExperienceが見つかりません！");
+            }
+        }
 
         if (batAI != null)
             batAI.enabled = false;
