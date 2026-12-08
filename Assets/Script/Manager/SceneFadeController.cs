@@ -1,18 +1,17 @@
-
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class SceneFadeController : MonoBehaviour
 {
-    public static SceneFadeController Instance;
+    public static SceneFadeController Instance { get; private set; }
 
     [Header("暗転設定")]
     [SerializeField] private Image fadePanel;
-    [SerializeField] private float fadeDuration = 0.5f;
+    [SerializeField, Min(0f)] private float fadeDuration = 0.5f;
 
-    private bool isLoading = false;
+    private bool isLoading;
 
     private void Awake()
     {
@@ -26,79 +25,90 @@ public class SceneFadeController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // 暗転してシーンを切り替える
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     public void ChangeSceneWithFade(string sceneName)
     {
-        if (isLoading) return;
-
-        StartCoroutine(FadeAndLoad(sceneName));
+        ChangeScene(sceneName, true);
     }
 
-    // 暗転せずにシーンを切り替える
     public void ChangeSceneWithoutFade(string sceneName)
     {
+        ChangeScene(sceneName, false);
+    }
+
+    internal void ChangeScene(string sceneName, bool useFade, float? fadeOutDuration = null)
+    {
         if (isLoading) return;
 
-        isLoading = true;
-        SceneManager.LoadScene(sceneName);
-    }
-
-    private IEnumerator FadeAndLoad(string sceneName)
-    {
-        isLoading = true;
-
-        if (fadePanel != null)
+        if (string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            fadePanel.gameObject.SetActive(true);
-
-            Color color = fadePanel.color;
-            color.a = 0f;
-            fadePanel.color = color;
-
-            float elapsed = 0f;
-
-            while (elapsed < fadeDuration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                color.a = Mathf.Clamp01(elapsed / fadeDuration);
-                fadePanel.color = color;
-
-                yield return null;
-            }
-
-            color.a = 1f;
-            fadePanel.color = color;
+            Debug.LogError($"Scene '{sceneName}' is not enabled in the build.", this);
+            return;
         }
 
-        SceneManager.LoadScene(sceneName);
+        if (useFade && fadePanel == null)
+        {
+            Debug.LogError("SceneFadeController needs a fade panel.", this);
+            return;
+        }
+
+        isLoading = true;
+        StartCoroutine(LoadScene(sceneName, useFade, fadeOutDuration ?? fadeDuration));
     }
 
-    // 新しいシーンで暗転を解除する
-    public IEnumerator FadeIn()
+    private IEnumerator LoadScene(string sceneName, bool useFade, float fadeOutDuration)
     {
-        if (fadePanel == null) yield break;
-
-        fadePanel.gameObject.SetActive(true);
-
-        Color color = fadePanel.color;
-        color.a = 1f;
-        fadePanel.color = color;
-
-        float elapsed = 0f;
-
-        while (elapsed < fadeDuration)
+        try
         {
-            elapsed += Time.unscaledDeltaTime;
-            color.a = 1f - Mathf.Clamp01(elapsed / fadeDuration);
-            fadePanel.color = color;
+            if (useFade)
+            {
+                SetAlpha(0f);
+                fadePanel.gameObject.SetActive(true);
+                yield return FadeTo(1f, fadeOutDuration);
+            }
 
+            Time.timeScale = 1f;
+            yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+
+            if (useFade)
+            {
+                yield return FadeTo(0f, fadeDuration);
+            }
+        }
+        finally
+        {
+            if (useFade && fadePanel != null)
+            {
+                fadePanel.gameObject.SetActive(false);
+            }
+
+            isLoading = false;
+        }
+    }
+
+    private IEnumerator FadeTo(float targetAlpha, float duration)
+    {
+        float startAlpha = fadePanel.color.a;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            SetAlpha(Mathf.Lerp(startAlpha, targetAlpha, elapsed / duration));
             yield return null;
         }
 
-        color.a = 0f;
-        fadePanel.color = color;
+        SetAlpha(targetAlpha);
+    }
 
-        fadePanel.gameObject.SetActive(false);
-        isLoading = false;
+    private void SetAlpha(float alpha)
+    {
+        Color color = fadePanel.color;
+        color.a = alpha;
+        fadePanel.color = color;
     }
 }

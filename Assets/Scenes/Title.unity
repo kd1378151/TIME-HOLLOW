@@ -615,7 +615,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1001949672}
         m_TargetAssemblyTypeName: TitleSceneUI, Assembly-CSharp
-        m_MethodName: ToMainMenuButton
+        m_MethodName: StartGameButton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

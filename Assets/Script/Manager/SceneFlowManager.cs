@@ -1,6 +1,6 @@
 
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 public class SceneFlowManager : MonoBehaviour
 {
@@ -11,12 +11,13 @@ public class SceneFlowManager : MonoBehaviour
     [SerializeField] private string m_mainMenuSceneName = "MainMenu";
     [SerializeField] private string m_settingSceneName = "Setting";
     [SerializeField] private string m_stageSceneName = "Stage";
-    [SerializeField] private string m_resultSceneName = "Result";
-
+    [SerializeField] private string m_resultSceneName = "ExpeditionEnd";
+    [FormerlySerializedAs("m_upradeSceneName")]
+    [SerializeField] private string m_upgradeSceneName = "Upgrade";
     [Header("終了シーン名")]
     [SerializeField] private string m_gameOverSceneName = "GameOver";
     [SerializeField] private string m_expeditionEndSceneName = "ExpeditionEnd";
-    [SerializeField] private string m_clearSceneName = "ClearScene";
+    [SerializeField] private string m_clearSceneName = "Clear";
 
     [Header("通常シーンの暗転設定")]
     [SerializeField] private bool m_titleUseFade = true;
@@ -24,13 +25,13 @@ public class SceneFlowManager : MonoBehaviour
     [SerializeField] private bool m_settingUseFade = true;
     [SerializeField] private bool m_stageUseFade = true;
     [SerializeField] private bool m_resultUseFade = true;
+    [FormerlySerializedAs("m_upradeUseFade")]
+    [SerializeField] private bool m_upgradeUseFade = true;
 
     [Header("終了シーンの暗転設定")]
     [SerializeField] private bool m_gameOverUseFade = true;
     [SerializeField] private bool m_expeditionEndUseFade = true;
     [SerializeField] private bool m_clearUseFade = true;
-
-    private bool m_isLoadingScene = false;
 
     private void Awake()
     {
@@ -42,50 +43,27 @@ public class SceneFlowManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
-
-        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnDestroy()
     {
         if (Instance == this)
         {
-            SceneManager.sceneLoaded -= OnSceneLoaded;
             Instance = null;
         }
     }
 
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        m_isLoadingScene = false;
-    }
-
     // 共通シーン切り替え処理
-    private void LoadScene(string sceneName, bool useFade)
+    private void LoadScene(string sceneName, bool useFade, float? fadeOutDuration = null)
     {
-        if (m_isLoadingScene) return;
-
-        m_isLoadingScene = true;
-
-        if (useFade)
+        SceneFadeController fadeController = SceneFadeController.Instance;
+        if (fadeController == null)
         {
-            if (SceneFadeController.Instance != null)
-            {
-                // 完全に暗くなってからシーンを切り替える
-                SceneFadeController.Instance.ChangeSceneWithFade(sceneName);
-            }
-            else
-            {
-                Debug.LogWarning("SceneFadeControllerが見つかりません。");
+            Debug.LogError("SceneFadeController is missing from AppRoot.", this);
+            return;
+        }
 
-                SceneManager.LoadScene(sceneName);
-            }
-        }
-        else
-        {
-            // 暗転なし
-            SceneManager.LoadScene(sceneName);
-        }
+        fadeController.ChangeScene(sceneName, useFade, fadeOutDuration);
     }
 
     // 通常シーン
@@ -120,6 +98,11 @@ public class SceneFlowManager : MonoBehaviour
         LoadScene(m_gameOverSceneName, m_gameOverUseFade);
     }
 
+    public void LoadGameOverScene(float fadeOutDuration)
+    {
+        LoadScene(m_gameOverSceneName, m_gameOverUseFade, fadeOutDuration);
+    }
+
     // 探索終了
     public void LoadExpeditionEndScene()
     {
@@ -130,5 +113,10 @@ public class SceneFlowManager : MonoBehaviour
     public void LoadClearScene()
     {
         LoadScene(m_clearSceneName, m_clearUseFade);
+    }
+
+    public void LoadUpgradeScene()
+    {
+        LoadScene(m_upgradeSceneName, m_upgradeUseFade);
     }
 }

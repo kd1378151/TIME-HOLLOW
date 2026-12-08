@@ -1,12 +1,12 @@
 
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class UITransparencyController : MonoBehaviour
 {
     [Header("プレイヤー")]
     [SerializeField] private Transform player;
+    [SerializeField] private Graphic stageIntroFade;
 
     [Header("プレイヤーの判定範囲")]
     [SerializeField] private Vector2 playerSize = new Vector2(80f, 120f);
@@ -30,9 +30,12 @@ public class UITransparencyController : MonoBehaviour
     {
         mainCamera = Camera.main;
 
-        uiGraphics = Object.FindObjectsByType<Graphic>(
-           FindObjectsInactive.Include
-       );
+        var stageScene = gameObject.scene;
+        // The persistent scene transition overlay has its own opacity.
+        uiGraphics = System.Array.FindAll(
+            FindObjectsByType<Graphic>(FindObjectsInactive.Include),
+            graphic => graphic.gameObject.scene == stageScene && graphic != stageIntroFade
+        );
 
         canvasGroups = new CanvasGroup[uiGraphics.Length];
 

@@ -3,16 +3,9 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class GameMaster : MonoBehaviour
 {
-    #region Prefabs
-
-    [SerializeField] private GameObject m_appRootPrefab;
-
-    #endregion
-
     #region Variables
 
     public bool m_timerEnabled = true;
@@ -32,6 +25,7 @@ public class GameMaster : MonoBehaviour
 
     [Header("探索開始の演出")]
     [SerializeField] private float m_fadeInDuration = 3.0f;
+    [SerializeField] private Image m_introFadePanel;
 
     [Header("攻撃時の探索時間減少")]
     [SerializeField] private float attack1TimeReduction = 5f;
@@ -60,14 +54,6 @@ public class GameMaster : MonoBehaviour
 
     void Start()
     {
-        SceneFlowManager manager =
-            FindAnyObjectByType<SceneFlowManager>();
-
-        if (manager == null)
-        {
-            CreateAppRoot();
-        }
-
         // PlayerMovementからPlayerStatusを取得
         if (m_playerController != null)
         {
@@ -107,7 +93,7 @@ public class GameMaster : MonoBehaviour
             if (!m_isEndSceneLoading)
             {
                 m_isEndSceneLoading = true;
-                StartCoroutine(LoadExpeditionEnd());
+                LoadExpeditionEnd();
             }
 
             return;
@@ -228,18 +214,6 @@ public class GameMaster : MonoBehaviour
 
     #endregion
 
-    #region AppRoot
-
-    void CreateAppRoot()
-    {
-        if (m_appRootPrefab != null)
-        {
-            Instantiate(m_appRootPrefab);
-        }
-    }
-
-    #endregion
-
     #region Menu
 
     void ShowSelectMenu(bool isShow = true)
@@ -260,24 +234,14 @@ public class GameMaster : MonoBehaviour
 
     // 探索終了時のシーン切り替え
 
-    private IEnumerator LoadExpeditionEnd()
+    private void LoadExpeditionEnd()
     {
         if (m_selectMenu != null)
         {
             m_selectMenu.SetActive(false);
         }
 
-        if (SceneFlowManager.Instance != null)
-        {
-            SceneFlowManager.Instance.LoadExpeditionEndScene();
-        }
-        else
-        {
-            Debug.LogWarning("SceneFlowManagerが見つかりません。");
-            SceneManager.LoadScene("ExpeditionEnd");
-        }
-
-        yield break;
+        SceneFlowManager.Instance?.LoadExpeditionEndScene();
     }
 
     #endregion
@@ -287,23 +251,7 @@ public class GameMaster : MonoBehaviour
     // ゲーム開始時に黒から徐々に明るくする
     private IEnumerator FadeInAndBeginExploration()
     {
-        Image fadePanel = null;
-
-        Canvas[] canvases = FindObjectsByType<Canvas>();
-
-        foreach (Canvas canvas in canvases)
-        {
-            Transform panel = canvas.transform.Find("FadePanel");
-
-            if (panel != null)
-            {
-                fadePanel = panel.GetComponent<Image>();
-
-                if (fadePanel != null)
-                    break;
-            }
-        }
-
+        Image fadePanel = m_introFadePanel;
         if (fadePanel != null)
         {
             SetFadePanelOnTop(fadePanel);
