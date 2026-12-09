@@ -1,35 +1,50 @@
+
 using UnityEngine;
 
 public class TitleSceneUI : MonoBehaviour
 {
+    // タイトル画面が表示されたとき
+    private void Start()
+    {
+        // 強化データをリセット
+        PlayerUpgradeData.ResetAll();
+
+        // 経験値をリセット
+        PlayerExperience.ResetExperience();
+    }
+
     // ゲーム開始ボタン
     public void StartGameButton()
     {
-        SceneFlowManager _manager = FindAnyObjectByType<SceneFlowManager>();
+        SceneFlowManager manager =
+            FindAnyObjectByType<SceneFlowManager>();
 
-        if (_manager != null)
+        if (manager != null)
         {
-            _manager.LoadMainMenuScene();
+            manager.LoadMainMenuScene();
         }
     }
 
     // 設定画面ボタン
     public void SettingsButton()
     {
-        SceneFlowManager _manager = FindAnyObjectByType<SceneFlowManager>();
+        SceneFlowManager manager =
+            FindAnyObjectByType<SceneFlowManager>();
 
-        if (_manager != null)
+        if (manager != null)
         {
-            _manager.LoadSettingScene();
+            manager.LoadSettingScene();
         }
     }
 
     public void ToMainMenuButton()
     {
-        SceneFlowManager _manager = FindAnyObjectByType<SceneFlowManager>();
-        if (_manager != null)
+        SceneFlowManager manager =
+            FindAnyObjectByType<SceneFlowManager>();
+
+        if (manager != null)
         {
-            _manager.LoadMainMenuScene();
+            manager.LoadMainMenuScene();
         }
     }
 }

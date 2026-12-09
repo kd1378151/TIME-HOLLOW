@@ -220,4 +220,12 @@ public static class PlayerUpgradeData
         purchasedNodes = new HashSet<string>();
         releasedSkills = new HashSet<SkillType>();
     }
+
+    // =========================
+    // ゲームデータの完全リセット
+    // =========================
+    public static void ResetAll()
+    {
+        ResetData();
+    }
 }
