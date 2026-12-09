@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-
-=======
 using TimeHollow.Audio;
->>>>>>> origin/backup-20261015
 using UnityEngine;
 using System.Collections;
 
@@ -255,24 +251,10 @@ public class PlayerMovement : MonoBehaviour
                     rb.linearVelocity.y
                 );
 
-<<<<<<< HEAD
                 animator.SetBool(
                     "IsGrounded",
                     isGrounded
                 );
-=======
-                if (spriteRenderer != null)
-                {
-                    spriteRenderer.flipX = dashDirection < 0f;
-                }
-            }
-
-            // ジャンプ
-            if (Input.GetKeyDown(KeyCode.Space))
-            {
-                jumpRequested = true;
-                GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
->>>>>>> origin/backup-20261015
             }
 
             return;
