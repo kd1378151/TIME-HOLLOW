@@ -48,6 +48,8 @@ public class GameMaster : MonoBehaviour
     // プレイヤーのパラメータを取得
     private PlayerStatus m_playerStatus;
 
+    public bool CanPause => !m_isStarting && !m_isTimeOver;
+
     #endregion
 
     #region Unity Methods
@@ -83,7 +85,7 @@ public class GameMaster : MonoBehaviour
 
     void Update()
     {
-        if (m_isStarting)
+        if (m_isStarting || Time.timeScale == 0f)
         {
             return;
         }

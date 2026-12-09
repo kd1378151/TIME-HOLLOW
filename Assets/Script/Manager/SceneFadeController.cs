@@ -12,6 +12,7 @@ public class SceneFadeController : MonoBehaviour
     [SerializeField, Min(0f)] private float fadeDuration = 0.5f;
 
     private bool isLoading;
+    public bool IsLoading => isLoading;
 
     private void Awake()
     {

@@ -123,6 +123,9 @@ public class PlayerStatus : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         // Rキー：攻撃力アップ
         if (Input.GetKeyDown(KeyCode.R))
         {
