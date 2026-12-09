@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 3a5d364e7becc27a4e05e28aa7472d01d6983f08
 using TimeHollow.Audio;
 using UnityEngine;
 using System.Collections;
@@ -257,29 +253,10 @@ public class PlayerMovement : MonoBehaviour
                     "VerticalSpeed",
                     rb.linearVelocity.y
                 );
-<<<<<<< HEAD
-
-=======
->>>>>>> 3a5d364e7becc27a4e05e28aa7472d01d6983f08
                 animator.SetBool(
                     "IsGrounded",
                     isGrounded
                 );
-<<<<<<< HEAD
-=======
-                /*
-                if (spriteRenderer != null)
-                {
-                    spriteRenderer.flipX = dashDirection < 0f;
-                }
-                */
-            }
-
-            // ジャンプ
-            if (Input.GetKeyDown(KeyCode.Space))
-            {
-                jumpRequested = true;
->>>>>>> 3a5d364e7becc27a4e05e28aa7472d01d6983f08
             }
 
             return;
