@@ -1,4 +1,5 @@
 
+using TimeHollow.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -21,7 +22,7 @@ public class CursorController : MonoBehaviour
     {
         string currentScene = SceneManager.GetActiveScene().name;
 
-        if (currentScene == explorationSceneName)
+        if (currentScene == explorationSceneName && !PauseMenu.IsStagePaused)
         {
             // 探索中は最初からカーソルを消す
             Cursor.visible = false;

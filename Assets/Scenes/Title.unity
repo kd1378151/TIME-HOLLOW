@@ -615,7 +615,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1001949672}
         m_TargetAssemblyTypeName: TitleSceneUI, Assembly-CSharp
-        m_MethodName: ToMainMenuButton
+        m_MethodName: StartGameButton
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1195,6 +1195,7 @@ GameObject:
   - component: {fileID: 1578847130}
   - component: {fileID: 1578847129}
   - component: {fileID: 1578847128}
+  - component: {fileID: 1578847131}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -1320,6 +1321,21 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+--- !u!114 &1578847131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578847127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b169eba26bb7d52409c291d39b4f99fc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.UI.MenuSelectionKeeper
+  eventSystem: {fileID: 1578847129}
+  inputModule: {fileID: 1578847128}
+  primaryButton: {fileID: 630825702}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

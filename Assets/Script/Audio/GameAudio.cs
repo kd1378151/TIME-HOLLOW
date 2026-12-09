@@ -34,7 +34,9 @@ namespace TimeHollow.Audio
         private float incomingStart;
         private float outgoingStart;
         private float fadeElapsed;
+        private double lastFadeDspTime;
         private bool fading;
+        private bool musicPausedForFocus;
 
         private readonly Dictionary<string, int> nextPlaylistIndices = new();
         private string activePlaylistId;
@@ -86,6 +88,16 @@ namespace TimeHollow.Audio
 
             started = true;
             ApplyVolumes();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus || instance != this || musicPausedForFocus)
+                return;
+
+            musicPausedForFocus = true;
+            incoming.Pause();
+            outgoing.Pause();
         }
 
         public void SetMasterVolume(float value)
@@ -208,13 +220,13 @@ namespace TimeHollow.Audio
             if (!singleTrack)
                 nextPlaylistIndices[activePlaylistId] = (playlistIndex + 1) % playlist.Length;
 
-            if (singleTrack && track == currentTrack && incoming.isPlaying)
+            if (singleTrack && track == currentTrack && (musicPausedForFocus || incoming.isPlaying))
             {
                 incoming.loop = true;
                 return;
             }
 
-            if (singleTrack && track == outgoingTrack && outgoing.isPlaying)
+            if (singleTrack && track == outgoingTrack && (musicPausedForFocus || outgoing.isPlaying))
             {
                 SwapSources();
                 incoming.loop = true;
@@ -230,12 +242,15 @@ namespace TimeHollow.Audio
                 incoming.volume = 0f;
                 incoming.loop = loopTrack;
                 incoming.Play();
+                if (musicPausedForFocus)
+                    incoming.Pause();
                 currentTrack = track;
             }
 
             incomingStart = incoming.volume;
             outgoingStart = outgoing.volume;
             fadeElapsed = 0f;
+            lastFadeDspTime = AudioSettings.dspTime;
             fading = true;
             if (crossfadeSeconds <= 0f)
                 CompleteFade();
@@ -249,12 +264,28 @@ namespace TimeHollow.Audio
 
         private void Update()
         {
+            if (musicPausedForFocus)
+            {
+                if (Application.isFocused)
+                {
+                    incoming.UnPause();
+                    outgoing.UnPause();
+                    lastFadeDspTime = AudioSettings.dspTime;
+                    musicPausedForFocus = false;
+                }
+
+                // Resume playback before checking track completion or advancing the crossfade.
+                return;
+            }
+
             UpdatePlaylist();
 
             if (!fading)
                 return;
 
-            fadeElapsed += Time.unscaledDeltaTime;
+            var dspTime = AudioSettings.dspTime;
+            fadeElapsed += Mathf.Max(0f, (float)(dspTime - lastFadeDspTime));
+            lastFadeDspTime = dspTime;
             if (fadeElapsed >= crossfadeSeconds)
             {
                 CompleteFade();

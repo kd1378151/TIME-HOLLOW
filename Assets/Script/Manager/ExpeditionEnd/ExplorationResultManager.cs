@@ -1,6 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class ExplorationResultManager : MonoBehaviour
 {
@@ -50,15 +48,13 @@ public class ExplorationResultManager : MonoBehaviour
     public void Restart()
     {
         if (!buttonsEnabled) return;
-
-        SceneManager.LoadScene("Stage");
+        SceneFlowManager.Instance?.LoadStageScene();
     }
 
     // 強化ボタンを押したとき
     public void OpenUpgrade()
     {
         if (!buttonsEnabled) return;
-
-        SceneManager.LoadScene("Upgrade");
+        SceneFlowManager.Instance?.LoadUpgradeScene();
     }
 }

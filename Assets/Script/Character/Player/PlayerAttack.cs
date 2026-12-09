@@ -32,7 +32,7 @@ public class PlayerAttack : MonoBehaviour
 
     void Update()
     {
-        if (animator == null) return;
+        if (animator == null || Time.timeScale == 0f) return;
 
         if (playerStatus != null && !playerStatus.CanControl)
             return;

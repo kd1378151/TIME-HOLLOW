@@ -1,7 +1,6 @@
 
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class GrimReaperStats : MonoBehaviour, IEnemyStatus
 {
@@ -17,7 +16,6 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
 
     [SerializeField] private string deathAnimationName = "Death";
 
-    [SerializeField] private string clearSceneName = "ClearScene";
 
     // 死亡済みかどうか
     private bool isDead = false;
@@ -131,7 +129,7 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
         Debug.Log("死神の死亡アニメーションが終了しました！");
 
         // クリアシーンへ遷移
-        SceneManager.LoadScene(clearSceneName);
+        SceneFlowManager.Instance?.LoadClearScene();
     }
 
     // HPを回復するときに呼び出す

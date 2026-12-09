@@ -1,8 +1,6 @@
-
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-public class GameOverFadeController : MonoBehaviour
+public class GameOverController : MonoBehaviour
 {
     [Header("表示するUI")]
     public CanvasGroup gameTextGroup;
@@ -11,10 +9,6 @@ public class GameOverFadeController : MonoBehaviour
     public CanvasGroup titleButtonGroup;
 
     private bool buttonsEnabled = true;
-
-    [Header("遷移先シーン名")]
-    public string firstStageSceneName = "Stage";
-    public string titleSceneName = "Title";
 
     void Start()
     {
@@ -50,14 +44,13 @@ public class GameOverFadeController : MonoBehaviour
     public void RestartGame()
     {
         if (!buttonsEnabled) return;
-
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(firstStageSceneName);
+        SceneFlowManager.Instance?.LoadStageScene();
     }
 
     // タイトルへ戻るボタン
     public void ReturnToTitle()
     {
-        SceneFlowManager.Instance.LoadMainMenuScene();
+        if (!buttonsEnabled) return;
+        SceneFlowManager.Instance?.LoadTitleScene();
     }
 }

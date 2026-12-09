@@ -1,5 +1,3 @@
-
-using UnityEngine.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -582,6 +580,6 @@ public class UpgradeManager : MonoBehaviour
 
     public void BackToResult()
     {
-        SceneManager.LoadScene("ExpeditionEnd");
+        SceneFlowManager.Instance?.LoadResultScene();
     }
 }

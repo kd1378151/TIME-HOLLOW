@@ -1,8 +1,6 @@
 
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using System.Collections;
-using UnityEngine.UI;
 using TimeHollow.Audio;
 
 public class PlayerStatus : MonoBehaviour
@@ -36,9 +34,6 @@ public class PlayerStatus : MonoBehaviour
     [Header("探索時間")]
     public float maxExplorationTime = 100f;
     public float currentExplorationTime = 100f;
-
-    [Header("ゲームオーバー設定")]
-    public string gameOverSceneName = "GameOver";
 
     [Header("スキルエフェクト")]
     public ParticleSystem skillEffect;
@@ -122,6 +117,9 @@ public class PlayerStatus : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         // Rキー：攻撃力アップ
         if (Input.GetKeyDown(KeyCode.R))
         {
@@ -252,7 +250,7 @@ public class PlayerStatus : MonoBehaviour
         if (!isDead)
             return;
 
-        StartCoroutine(GameOverFade());
+        SceneFlowManager.Instance?.LoadGameOverScene(gameOverFadeDuration);
     }
 
     // =========================
@@ -268,63 +266,6 @@ public class PlayerStatus : MonoBehaviour
                 rb.linearVelocity.y
             );
         }
-    }
-
-    // =========================
-    // ゲームオーバー演出
-    // =========================
-
-    private IEnumerator GameOverFade()
-    {
-        Image fadePanel = null;
-
-        Canvas[] canvases = FindObjectsByType<Canvas>(
-            FindObjectsInactive.Exclude
-        );
-
-        foreach (Canvas canvas in canvases)
-        {
-            Transform panel = canvas.transform.Find("FadePanel");
-
-            if (panel != null)
-            {
-                fadePanel = panel.GetComponent<Image>();
-
-                if (fadePanel != null)
-                    break;
-            }
-        }
-
-        if (fadePanel != null)
-        {
-            fadePanel.gameObject.SetActive(true);
-
-            Color color = Color.black;
-            color.a = 0f;
-            fadePanel.color = color;
-
-            float elapsed = 0f;
-
-            while (elapsed < gameOverFadeDuration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-
-                color.a = Mathf.Clamp01(
-                    elapsed / gameOverFadeDuration
-                );
-
-                fadePanel.color = color;
-
-                yield return null;
-            }
-
-            color.a = 1f;
-            fadePanel.color = color;
-        }
-
-        Time.timeScale = 1f;
-
-        SceneManager.LoadScene(gameOverSceneName);
     }
 
     // =========================

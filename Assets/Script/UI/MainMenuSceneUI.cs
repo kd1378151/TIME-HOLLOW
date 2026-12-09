@@ -7,13 +7,11 @@ public class MainMenuSceneUI : MonoBehaviour
     {
         // ステージ開始時に所持経験値を0にする
         PlayerExperience.ResetExperience();
-
-        // ステージシーンへ移動
-        SceneFlowManager.Instance.LoadStageScene();
+        SceneFlowManager.Instance?.LoadStageScene();
     }
 
     public void OnSettingButtonClicked()
     {
-        SceneFlowManager.Instance.LoadSettingScene();
+        SceneFlowManager.Instance?.LoadSettingScene();
     }
 }

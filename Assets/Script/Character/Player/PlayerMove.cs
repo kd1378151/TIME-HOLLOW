@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> 3a5d364e7becc27a4e05e28aa7472d01d6983f08
 using TimeHollow.Audio;
 using UnityEngine;
 using System.Collections;
@@ -231,6 +235,9 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         if (playerStatus != null &&
             !playerStatus.CanControl)
         {
@@ -250,11 +257,29 @@ public class PlayerMovement : MonoBehaviour
                     "VerticalSpeed",
                     rb.linearVelocity.y
                 );
+<<<<<<< HEAD
 
+=======
+>>>>>>> 3a5d364e7becc27a4e05e28aa7472d01d6983f08
                 animator.SetBool(
                     "IsGrounded",
                     isGrounded
                 );
+<<<<<<< HEAD
+=======
+                /*
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.flipX = dashDirection < 0f;
+                }
+                */
+            }
+
+            // ジャンプ
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                jumpRequested = true;
+>>>>>>> 3a5d364e7becc27a4e05e28aa7472d01d6983f08
             }
 
             return;
@@ -296,7 +321,7 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space))
         {
             jumpRequested = true;
-            GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
+            
         }
     }
 
@@ -328,6 +353,23 @@ public class PlayerMovement : MonoBehaviour
         {
             jumpRequested = false;
 
+            // ジャンプ
+            if (jumpRequested)
+            {
+                if (isGrounded)
+                {
+                    rb.linearVelocity = new Vector2(
+                        rb.linearVelocity.x,
+                        jumpForce
+                    );
+                    GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
+                    isGrounded = false;
+                }
+
+                jumpRequested = false;
+            }
+
+            // アニメーション設定
             // 横方向の速度は回避処理に任せる
             // Y方向は重力による物理演算を維持
             ClampPlayerToArena();
@@ -437,7 +479,8 @@ public class PlayerMovement : MonoBehaviour
                     rb.linearVelocity.x,
                     jumpForce
                 );
-
+                GameAudio.Instance.TryPlaySoundEffect("Player/PlayerJump");
+                // ジャンプ直後は空中扱い
                 isGrounded = false;
             }
 
