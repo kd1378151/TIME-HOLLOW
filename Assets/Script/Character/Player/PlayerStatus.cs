@@ -13,11 +13,6 @@ public class PlayerStatus : MonoBehaviour
     public int attackPower1 = 10;
     public int attackPower2 = 30;
 
-    [Header("攻撃力スキル設定")]
-    [SerializeField] private float skillDuration = 60f;
-    [SerializeField] private float skillTimeCost = 30f;
-    [SerializeField] private float skillAttackMultiplier = 1.5f;
-
     [Header("瞬間回避スキル")]
     [SerializeField] private ParticleSystem dashEffect;
 
@@ -28,7 +23,6 @@ public class PlayerStatus : MonoBehaviour
     [SerializeField] private float afterimageAlpha = 0.35f;
 
     [Header("防御力上昇スキル")]
-    [SerializeField] private float defenseSkillTimeCost = 10f;
     [SerializeField] private ParticleSystem defenseEffect;
 
     public bool IsDefenseActive { get; private set; } = false;

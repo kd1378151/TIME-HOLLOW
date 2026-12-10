@@ -43,6 +43,9 @@ public class GrimReaperAI : MonoBehaviour
     [Header("参照設定")]
     [SerializeField] private Transform player;
 
+    [Header("瞬間移動中の当たり判定")]
+    [SerializeField] private Collider2D[] damageColliders;
+
     private Animator animator;
     private SpriteRenderer spriteRenderer;
 
@@ -57,49 +60,38 @@ public class GrimReaperAI : MonoBehaviour
 
     private bool battleStarted = false;
 
-    // =========================
-    // 無敵状態
-    // =========================
-
     public bool IsInvincible
     {
         get { return isTeleporting; }
     }
-
-    // =========================
-    // 初期設定
-    // =========================
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
+        // 被弾用コライダーを自動取得
+        if (damageColliders == null || damageColliders.Length == 0)
+        {
+            damageColliders = GetComponentsInChildren<Collider2D>(true);
+        }
+
         if (animator == null)
         {
-            Debug.LogError(
-                "GrimReaperAI：Animatorが見つかりません"
-            );
+            Debug.LogError("GrimReaperAI：Animatorが見つかりません");
         }
 
         if (spriteRenderer == null)
         {
-            Debug.LogError(
-                "GrimReaperAI：SpriteRendererが見つかりません"
-            );
+            Debug.LogError("GrimReaperAI：SpriteRendererが見つかりません");
         }
     }
-
-    // =========================
-    // メイン処理
-    // =========================
 
     private void Update()
     {
         if (animator == null || spriteRenderer == null)
             return;
 
-        // ボス戦開始前は待機
         if (!battleStarted)
         {
             SetAnimation(false, false, false);
@@ -112,29 +104,19 @@ public class GrimReaperAI : MonoBehaviour
             return;
         }
 
-        // =========================
-        // ボス戦開始直後の待機
-        // =========================
-
         if (Time.time < battleStartWaitEndTime)
         {
             SetAnimation(false, false, false);
             return;
         }
 
-        // =========================
-        // 瞬間移動アニメーション中
-        // =========================
-
+        // 瞬間移動中
         if (isTeleporting)
         {
             return;
         }
 
-        // =========================
         // 瞬間移動後の待機
-        // =========================
-
         if (isWaitingAfterTeleport)
         {
             SetAnimation(false, false, false);
@@ -151,10 +133,7 @@ public class GrimReaperAI : MonoBehaviour
             }
         }
 
-        // =========================
-        // 攻撃アニメーション中
-        // =========================
-
+        // 攻撃中
         if (isAttacking)
         {
             SetAnimation(false, true, false);
@@ -170,10 +149,7 @@ public class GrimReaperAI : MonoBehaviour
 
                 waitEndTime = Time.time +
                     Random.Range(
-                        Mathf.Max(
-                            0f,
-                            postAttackWait - attackWaitRandom
-                        ),
+                        Mathf.Max(0f, postAttackWait - attackWaitRandom),
                         postAttackWait + attackWaitRandom
                     );
 
@@ -183,10 +159,7 @@ public class GrimReaperAI : MonoBehaviour
             return;
         }
 
-        // =========================
         // 攻撃後の待機
-        // =========================
-
         if (isWaiting)
         {
             SetAnimation(false, false, false);
@@ -208,18 +181,11 @@ public class GrimReaperAI : MonoBehaviour
             return;
         }
 
-        // =========================
-        // プレイヤーとの距離
-        // =========================
-
         float distanceX = Mathf.Abs(
             player.position.x - transform.position.x
         );
 
-        // =========================
         // 攻撃範囲内
-        // =========================
-
         if (distanceX <= attackRange)
         {
             FacePlayer();
@@ -243,18 +209,14 @@ public class GrimReaperAI : MonoBehaviour
             return;
         }
 
-        // =========================
         // プレイヤーを追跡
-        // =========================
-
         float direction = Mathf.Sign(
             player.position.x - transform.position.x
         );
 
         Vector3 newPosition = transform.position;
 
-        newPosition.x +=
-            direction * moveSpeed * Time.deltaTime;
+        newPosition.x += direction * moveSpeed * Time.deltaTime;
 
         newPosition = ClampBossPosition(newPosition);
 
@@ -264,10 +226,7 @@ public class GrimReaperAI : MonoBehaviour
         SetAnimation(true, false, false);
     }
 
-    // =========================
     // ボス戦エリアの位置制限
-    // =========================
-
     private Vector3 ClampBossPosition(Vector3 position)
     {
         if (bossArena != null)
@@ -282,27 +241,20 @@ public class GrimReaperAI : MonoBehaviour
         return position;
     }
 
-    // =========================
     // ボス戦開始
-    // =========================
-
     public void StartBossBattle(
         BossArena arena,
         Transform playerTransform)
     {
         if (arena == null)
         {
-            Debug.LogError(
-                "GrimReaperAI：BossArenaが渡されていません"
-            );
+            Debug.LogError("GrimReaperAI：BossArenaが渡されていません");
             return;
         }
 
         if (playerTransform == null)
         {
-            Debug.LogError(
-                "GrimReaperAI：プレイヤーが渡されていません"
-            );
+            Debug.LogError("GrimReaperAI：プレイヤーが渡されていません");
             return;
         }
 
@@ -311,26 +263,19 @@ public class GrimReaperAI : MonoBehaviour
 
         battleStarted = true;
 
-        // 最初の攻撃時間を設定
         nextAttackTime = Time.time;
 
-        // ボス戦開始から0.5秒待機
         battleStartWaitEndTime =
             Time.time + initialBattleWait;
 
-        // 待機中は通常の待機アニメーション
         SetAnimation(false, false, false);
 
         Debug.Log(
-            "死神：ボス戦開始。"
-            + initialBattleWait + "秒待機します"
+            "死神：ボス戦開始。" + initialBattleWait + "秒待機します"
         );
     }
 
-    // =========================
     // 攻撃開始
-    // =========================
-
     private void StartAttack()
     {
         isAttacking = true;
@@ -340,10 +285,7 @@ public class GrimReaperAI : MonoBehaviour
         SetAnimation(false, true, false);
     }
 
-    // =========================
     // 瞬間移動開始
-    // =========================
-
     private void StartTeleport()
     {
         isWaiting = false;
@@ -351,15 +293,30 @@ public class GrimReaperAI : MonoBehaviour
 
         isTeleporting = true;
 
-        Debug.Log("死神：瞬間移動開始・無敵状態");
+        // 被弾用コライダーを無効化
+        SetDamageColliders(false);
+
+        Debug.Log("死神：瞬間移動開始・コライダー無効");
 
         SetAnimation(false, false, true);
     }
 
-    // =========================
-    // プレイヤーの方向を向く
-    // =========================
+    // コライダーの有効・無効切り替え
+    private void SetDamageColliders(bool enabled)
+    {
+        if (damageColliders == null)
+            return;
 
+        foreach (Collider2D col in damageColliders)
+        {
+            if (col != null)
+            {
+                col.enabled = enabled;
+            }
+        }
+    }
+
+    // プレイヤーの方向を向く
     private void FacePlayer()
     {
         if (player == null)
@@ -375,10 +332,7 @@ public class GrimReaperAI : MonoBehaviour
         }
     }
 
-    // =========================
     // アニメーション設定
-    // =========================
-
     private void SetAnimation(
         bool walking,
         bool attacking,
@@ -389,10 +343,7 @@ public class GrimReaperAI : MonoBehaviour
         animator.SetBool("IsTeleporting", teleporting);
     }
 
-    // =========================
     // 瞬間移動アニメーションイベント
-    // =========================
-
     public void TeleportToPlayerDistance()
     {
         if (player == null)
@@ -427,24 +378,21 @@ public class GrimReaperAI : MonoBehaviour
         FacePlayer();
     }
 
-    // =========================
     // 瞬間移動アニメーション終了
-    // =========================
-
     public void EndTeleportAnimation()
     {
         isTeleporting = false;
 
-        Debug.Log("死神：瞬間移動終了・無敵解除");
+        // 被弾用コライダーを再び有効化
+        SetDamageColliders(true);
+
+        Debug.Log("死神：瞬間移動終了・コライダー有効");
 
         isWaitingAfterTeleport = true;
 
         teleportWaitEndTime = Time.time +
             Random.Range(
-                Mathf.Max(
-                    0f,
-                    postTeleportWait - teleportWaitRandom
-                ),
+                Mathf.Max(0f, postTeleportWait - teleportWaitRandom),
                 postTeleportWait + teleportWaitRandom
             );
 

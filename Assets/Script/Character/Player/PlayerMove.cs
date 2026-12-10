@@ -1,4 +1,3 @@
-
 using TimeHollow.Audio;
 using UnityEngine;
 using System.Collections;
@@ -258,18 +257,6 @@ public class PlayerMovement : MonoBehaviour
                     "IsGrounded",
                     isGrounded
                 );
-                /*
-                if (spriteRenderer != null)
-                {
-                    spriteRenderer.flipX = dashDirection < 0f;
-                }
-                */
-            }
-
-            // ジャンプ
-            if (Input.GetKeyDown(KeyCode.Space))
-            {
-                jumpRequested = true;
             }
 
             return;

@@ -14,6 +14,14 @@ public class CameraFollow : MonoBehaviour
     public float lookAheadX = 2f;
     public float heightOffset = 5f;
 
+    [Header("振り向き後のカメラ切り替え")]
+    public float lookAheadSwitchDistance = 2f;
+
+    private float cameraDirection = 1f;
+    private float pendingDirection = 1f;
+    private float turnStartX;
+    private bool pendingTurn = false;
+
     [Header("ジャンプ中のカメラ設定")]
     public bool keepYWhileJumping = true;
     public float verticalLimit = 6f;
@@ -58,6 +66,16 @@ public class CameraFollow : MonoBehaviour
                 playerMovement =
                     target.GetComponentInChildren<PlayerMovement>();
             }
+
+            // 初期のプレイヤーの向きを取得
+            if (targetSprite != null && targetSprite.flipX)
+            {
+                cameraDirection = -1f;
+            }
+            else
+            {
+                cameraDirection = 1f;
+            }
         }
 
         fixedCameraY = transform.position.y;
@@ -95,7 +113,6 @@ public class CameraFollow : MonoBehaviour
         bossArena = arena;
         isBossBattle = true;
 
-        // 通常の追従開始条件を無視して追従開始
         followStarted = true;
 
         fixedCameraY = transform.position.y;
@@ -119,13 +136,46 @@ public class CameraFollow : MonoBehaviour
             fixedCameraY = transform.position.y;
         }
 
-        // プレイヤーの向き
-        float direction = 1f;
+        // プレイヤーの現在の向きを取得
+        float facingDirection = 1f;
 
         if (targetSprite != null && targetSprite.flipX)
         {
-            direction = -1f;
+            facingDirection = -1f;
         }
+
+        // 振り向いたときの処理
+        if (facingDirection != cameraDirection)
+        {
+            // 新しく振り向いたとき
+            if (!pendingTurn ||
+                pendingDirection != facingDirection)
+            {
+                pendingDirection = facingDirection;
+                turnStartX = target.position.x;
+                pendingTurn = true;
+            }
+
+            // 振り向いた方向へ進んだ距離
+            float movedDistance =
+                (target.position.x - turnStartX) *
+                pendingDirection;
+
+            // 一定距離進んだらカメラの向きを変更
+            if (movedDistance >= lookAheadSwitchDistance)
+            {
+                cameraDirection = pendingDirection;
+                pendingTurn = false;
+            }
+        }
+        else
+        {
+            // 元の向きに戻った場合は待機を解除
+            pendingTurn = false;
+        }
+
+        // カメラの先読み方向
+        float direction = cameraDirection;
 
         float targetX =
             target.position.x + direction * lookAheadX;

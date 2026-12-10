@@ -1,10 +1,31 @@
 fileFormatVersion: 2
-guid: ef1f1fb623338ea4abfb9a03fbd9d199
+guid: 406db63c8f99e8b49af009f4a051e39f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5375727711944648528
-    second: Exp_0
+      213: -2903171277225499636
+    second: Exp 1_0
+  - first:
+      213: 1473524259888198862
+    second: Exp 1_1
+  - first:
+      213: -5103149351428986789
+    second: Exp 1_2
+  - first:
+      213: -8332923884254225376
+    second: Exp 1_3
+  - first:
+      213: -3001457604264331475
+    second: Exp 1_4
+  - first:
+      213: 168049309943611915
+    second: Exp 1_5
+  - first:
+      213: 9061099067832382202
+    second: Exp 1_6
+  - first:
+      213: -954750243438037129
+    second: Exp 1_7
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +136,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Exp_0
+      name: Exp 1_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 39
         y: 0
-        width: 80
-        height: 100
+        width: 546
+        height: 632
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +151,162 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0572fa74fdb6a9a40800000000000000
-      internalID: 5375727711944648528
+      spriteID: c046bd2ea1dd5b7d0800000000000000
+      internalID: -2903171277225499636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Exp 1_1
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 610
+        width: 37
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec47e8ed182037410800000000000000
+      internalID: 1473524259888198862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Exp 1_2
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 616
+        width: 56
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b586f48d3b8fd29b0800000000000000
+      internalID: -5103149351428986789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Exp 1_3
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 380
+        width: 38
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02c98a280e18b5c80800000000000000
+      internalID: -8332923884254225376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Exp 1_4
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 405
+        width: 38
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27fd69163ea856d0800000000000000
+      internalID: -3001457604264331475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Exp 1_5
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 314
+        width: 48
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0240fff4f7055200800000000000000
+      internalID: 168049309943611915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Exp 1_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 226
+        width: 56
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af2b5cc289d7fbd70800000000000000
+      internalID: 9061099067832382202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Exp 1_7
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 218
+        width: 33
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77778aa46bb00c2f0800000000000000
+      internalID: -954750243438037129
       vertices: []
       indices: 
       edges: []
@@ -150,7 +325,14 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Exp_0: 5375727711944648528
+      Exp 1_0: -2903171277225499636
+      Exp 1_1: 1473524259888198862
+      Exp 1_2: -5103149351428986789
+      Exp 1_3: -8332923884254225376
+      Exp 1_4: -3001457604264331475
+      Exp 1_5: 168049309943611915
+      Exp 1_6: 9061099067832382202
+      Exp 1_7: -954750243438037129
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
