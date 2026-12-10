@@ -3225,6 +3225,7 @@ GameObject:
   m_Component:
   - component: {fileID: 425341366}
   - component: {fileID: 425341367}
+  - component: {fileID: 425341368}
   m_Layer: 0
   m_Name: GameMaster
   m_TagString: Untagged
@@ -3259,7 +3260,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73f5441e589e1c34f881f65d5f4a8aae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameMaster
-  m_appRootPrefab: {fileID: 0}
   m_timerEnabled: 1
   m_timeSlider: {fileID: 1367277910}
   m_timeSliderColor: {fileID: 76453144}
@@ -3275,6 +3275,20 @@ MonoBehaviour:
   m_playerController: {fileID: 1154564499}
   m_spawnPoint: {fileID: 163231029}
   m_selectMenu: {fileID: 907637464}
+--- !u!114 &425341368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 425341365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3adc919a158a4015bd872b67bda5ec66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreasurePlacementManager
+  treasurePrefab: {fileID: 11400000, guid: ad01cb6c32f842608b73b0eddbb8b107, type: 3}
+  treasureCount: 3
 --- !u!1 &441814861
 GameObject:
   m_ObjectHideFlags: 0
@@ -56855,6 +56869,6 @@ SceneRoots:
   - {fileID: 1337072905}
   - {fileID: 886813849}
   - {fileID: 1553481683}
-  - {fileID: 552504840}
   - {fileID: 1884577248}
   - {fileID: 445108051}
+  - {fileID: 1063750369}

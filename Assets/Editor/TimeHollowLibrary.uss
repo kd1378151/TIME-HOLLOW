@@ -151,10 +151,8 @@
     margin-top: 10px;
 }
 
-.other-placeholder {
-    white-space: normal;
-    margin-top: 16px;
-    opacity: 0.7;
+.other-list {
+    margin-top: 12px;
 }
 
 #empty-state {
