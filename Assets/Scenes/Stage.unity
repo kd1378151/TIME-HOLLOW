@@ -56765,55 +56765,17 @@ SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 65902161154788614, guid: d762bbfa59afc98429b68bf1f16ed756, type: 3}
   m_PrefabInstance: {fileID: 1980309901}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1989445308
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1989445310}
-  - component: {fileID: 1989445309}
-  m_Layer: 0
-  m_Name: BossArena
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1989445309
+--- !u!114 &1989445309 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 7302674349792490212, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+  m_PrefabInstance: {fileID: 2273726788380872123}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1989445308}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8464aa9553b307a45849c659d3782c1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  minX: 112.5
-  maxX: 134.3
-  minY: -2.5
-  maxY: -12.5
-  grimReaper: {fileID: 1980309905}
---- !u!4 &1989445310
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1989445308}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 123.54, y: -7.24, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1995497828
 GameObject:
   m_ObjectHideFlags: 0
@@ -57364,6 +57326,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &2273726788380872123
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 123.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1172736043832259601, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2730706495070574863, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: m_Name
+      value: BossArena
+      objectReference: {fileID: 0}
+    - target: {fileID: 7302674349792490212, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
+      propertyPath: grimReaper
+      value: 
+      objectReference: {fileID: 1980309905}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3e6186022085ed84c90dd8366418697c, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -57383,7 +57406,7 @@ SceneRoots:
   - {fileID: 1188538869}
   - {fileID: 1172790147}
   - {fileID: 1980309901}
-  - {fileID: 1989445310}
+  - {fileID: 2273726788380872123}
   - {fileID: 535022378}
   - {fileID: 1337072905}
   - {fileID: 1063750369}
