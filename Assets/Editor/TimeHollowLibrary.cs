@@ -12,12 +12,14 @@ public class TimeHollowLibrary : EditorWindow
 {
     private const string EditorFolder = "Assets/Editor/";
     private const string EnemyFolder = "Assets/Prefabs/Enemys";
+    private const string TreasureSpotPath = "Assets/Prefabs/TreasureSpot.prefab";
 
     [SerializeField] private VisualTreeAsset m_VisualTreeAsset;
     [SerializeField] private string m_Search = "";
     [SerializeField] private Transform m_ScenePlayer;
 
     private ScrollView m_EnemyList;
+    private ScrollView m_OtherList;
     private Label m_Count;
 
     [MenuItem("Window/UI Toolkit/TimeHollowLibrary")]
@@ -30,8 +32,8 @@ public class TimeHollowLibrary : EditorWindow
 
     private void OnEnable() => EditorApplication.playModeStateChanged += OnPlayModeChanged;
     private void OnDisable() => EditorApplication.playModeStateChanged -= OnPlayModeChanged;
-    private void OnPlayModeChanged(PlayModeStateChange state) => RefreshEnemies();
-    private void OnProjectChange() => RefreshEnemies();
+    private void OnPlayModeChanged(PlayModeStateChange state) => RefreshPrefabs();
+    private void OnProjectChange() => RefreshPrefabs();
 
     public void CreateGUI()
     {
@@ -54,6 +56,7 @@ public class TimeHollowLibrary : EditorWindow
             root.styleSheets.Add(styleSheet);
 
         m_EnemyList = root.Q<ScrollView>("enemies-list");
+        m_OtherList = root.Q<ScrollView>("other-list");
         m_Count = root.Q<Label>("enemy-count");
         var search = root.Q<ToolbarSearchField>("enemy-search");
         search.SetValueWithoutNotify(m_Search);
@@ -90,7 +93,26 @@ public class TimeHollowLibrary : EditorWindow
         playerField.allowSceneObjects = true;
         playerField.SetValueWithoutNotify(m_ScenePlayer);
         playerField.RegisterValueChangedCallback(evt => m_ScenePlayer = evt.newValue as Transform);
+        RefreshPrefabs();
+    }
+
+    private void RefreshPrefabs()
+    {
         RefreshEnemies();
+        RefreshOtherPrefabs();
+    }
+
+    private void RefreshOtherPrefabs()
+    {
+        if (m_OtherList == null)
+            return;
+
+        m_OtherList.Clear();
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(TreasureSpotPath);
+        if (prefab != null)
+            m_OtherList.Add(CreatePrefabCard(prefab, "宝箱の出現位置"));
+        else
+            m_OtherList.Add(new HelpBox("Missing prefab: " + TreasureSpotPath, HelpBoxMessageType.Info));
     }
 
     private void RefreshEnemies()
@@ -122,7 +144,7 @@ public class TimeHollowLibrary : EditorWindow
             : $"{matches.Length} of {prefabs.Length} enemy prefabs";
 
         foreach (var prefab in matches)
-            m_EnemyList.Add(CreateEnemyCard(prefab));
+            m_EnemyList.Add(CreatePrefabCard(prefab, ReadStats(prefab), AssignScenePlayer));
 
         if (matches.Length == 0)
             m_EnemyList.Add(new Label(prefabs.Length == 0
@@ -130,7 +152,7 @@ public class TimeHollowLibrary : EditorWindow
                 : "No enemies match your search.") { name = "empty-state" });
     }
 
-    private VisualElement CreateEnemyCard(GameObject prefab)
+    private VisualElement CreatePrefabCard(GameObject prefab, string description, Action<GameObject> configureInstance = null)
     {
         var card = new VisualElement();
         card.AddToClassList("enemy-card");
@@ -142,7 +164,10 @@ public class TimeHollowLibrary : EditorWindow
         preview.AddToClassList("enemy-preview");
         var renderer = prefab.GetComponentInChildren<SpriteRenderer>(true);
         if (renderer != null && renderer.sprite != null)
+        {
             preview.sprite = renderer.sprite;
+            preview.tintColor = renderer.color;
+        }
         else
             preview.image = AssetPreview.GetMiniThumbnail(prefab);
         row.Add(preview);
@@ -153,7 +178,7 @@ public class TimeHollowLibrary : EditorWindow
         var title = new Label(ObjectNames.NicifyVariableName(prefab.name));
         title.AddToClassList("enemy-name");
         details.Add(title);
-        var stats = new Label(ReadStats(prefab));
+        var stats = new Label(description);
         stats.AddToClassList("enemy-stats");
         details.Add(stats);
         var path = new Label(AssetDatabase.GetAssetPath(prefab));
@@ -167,10 +192,10 @@ public class TimeHollowLibrary : EditorWindow
         {
             Selection.activeObject = prefab;
             EditorGUIUtility.PingObject(prefab);
-        }) { text = "配置する", tooltip = "プロジェクトウィンドウでソースプレハブを選択します。" });
+        }) { text = "選択", tooltip = "プロジェクトウィンドウでソースプレハブを選択します。" });
         actions.Add(new Button(() => AssetDatabase.OpenAsset(prefab))
             { text = "プレハブを開く", tooltip = "プレハブモードでソースアセットを開きます。" });
-        var place = new Button(() => PlaceEnemy(prefab))
+        var place = new Button(() => PlacePrefab(prefab, configureInstance))
             { text = "シーン内の配置", tooltip = "Z=0のシーンビューセンターに配置し、地面に移動します。Un d oがサポートされました。" };
         place.AddToClassList("place-button");
         place.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
@@ -260,7 +285,7 @@ public class TimeHollowLibrary : EditorWindow
         return saved;
     }
 
-    private void PlaceEnemy(GameObject prefab)
+    private void PlacePrefab(GameObject prefab, Action<GameObject> configureInstance)
     {
         var scene = SceneManager.GetActiveScene();
         if (prefab == null || EditorApplication.isPlayingOrWillChangePlaymode)
@@ -268,7 +293,7 @@ public class TimeHollowLibrary : EditorWindow
         if (!scene.IsValid() || !scene.isLoaded || EditorSceneManager.IsPreviewScene(scene)
             || PrefabStageUtility.GetCurrentPrefabStage() != null)
         {
-            ShowNotification(new GUIContent("Open a regular scene before placing an enemy."));
+            ShowNotification(new GUIContent("Open a regular scene before placing " + prefab.name + "."));
             return;
         }
 
@@ -282,29 +307,34 @@ public class TimeHollowLibrary : EditorWindow
         instance.transform.position = new Vector3(position.x, position.y, 0);
         PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
 
-        // Scene references belong to this placed instance, never to the source prefab.
-        if (m_ScenePlayer != null && m_ScenePlayer.gameObject.scene == scene)
-        {
-            foreach (var component in instance.GetComponentsInChildren<MonoBehaviour>(true))
-            {
-                if (component == null)
-                    continue;
-                using (var serialized = new SerializedObject(component))
-                {
-                    var player = serialized.FindProperty("player");
-                    if (player == null || player.propertyType != SerializedPropertyType.ObjectReference
-                        || !player.type.EndsWith("Transform>", StringComparison.Ordinal))
-                        continue;
-                    player.objectReferenceValue = m_ScenePlayer;
-                    serialized.ApplyModifiedProperties();
-                }
-            }
-        }
+        configureInstance?.Invoke(instance);
 
         Selection.activeGameObject = instance;
         EditorSceneManager.MarkSceneDirty(scene);
         Undo.CollapseUndoOperations(undoGroup);
         SceneView.RepaintAll();
         ShowNotification(new GUIContent("Placed " + prefab.name + ". Move it onto the ground; Ctrl+Z to undo."));
+    }
+
+    private void AssignScenePlayer(GameObject instance)
+    {
+        // Scene references belong to this placed instance.
+        if (m_ScenePlayer == null || m_ScenePlayer.gameObject.scene != instance.scene)
+            return;
+
+        foreach (var component in instance.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (component == null)
+                continue;
+            using (var serialized = new SerializedObject(component))
+            {
+                var player = serialized.FindProperty("player");
+                if (player == null || player.propertyType != SerializedPropertyType.ObjectReference
+                    || !player.type.EndsWith("Transform>", StringComparison.Ordinal))
+                    continue;
+                player.objectReferenceValue = m_ScenePlayer;
+                serialized.ApplyModifiedProperties();
+            }
+        }
     }
 }

@@ -19,7 +19,7 @@
                 <ui:Label text="シーンビューセンターに配置し、地面に移動します。C tr l+Zは配置を元に戻します。" class="placement-note"/>
             </ui:Tab>
             <ui:Tab label="他" name="other-tab">
-                <ui:Label text="none" class="other-placeholder"/>
+                <ui:ScrollView name="other-list" class="enemies-list other-list"/>
             </ui:Tab>
         </ui:TabView>
     </ui:VisualElement>
