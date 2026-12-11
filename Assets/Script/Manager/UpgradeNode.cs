@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 
 public class UpgradeNode : MonoBehaviour,
     IPointerEnterHandler,
@@ -70,13 +71,20 @@ public class UpgradeNode : MonoBehaviour,
     [Range(0f, 1f)]
     public float hoverDarkenAmount = 0.15f;
 
+    [Header("選択中のアウトライン")]
+    public Color selectedOutlineColor = new Color(0.72f, 0.45f, 1f, 1f);
+    [FormerlySerializedAs("selectedOutlineDistance")]
+    public Vector2 selectedFramePadding = new Vector2(3f, 3f);
+
     [Header("ルートバーの色")]
     public Color lockedRouteColor = Color.gray;
     public Color availableRouteColor = Color.white;
 
     private UpgradeManager manager;
     private bool isHovered;
+    private bool isSelected;
     private Color basePanelColor;
+    private GameObject selectionFrame;
 
     public bool IsPurchased
     {
@@ -118,6 +126,8 @@ public class UpgradeNode : MonoBehaviour,
         if (panelImage == null)
             panelImage = GetComponent<Image>();
 
+        CreateSelectionFrame();
+
         if (panelButton != null)
         {
             panelButton.onClick.RemoveListener(OnClick);
@@ -134,6 +144,106 @@ public class UpgradeNode : MonoBehaviour,
     {
         if (manager != null)
             manager.SelectNode(this);
+    }
+
+    public void SetSelected(bool selected)
+    {
+        isSelected = selected;
+
+        if (selectionFrame == null)
+            CreateSelectionFrame();
+
+        if (selectionFrame != null)
+            selectionFrame.SetActive(selected);
+    }
+
+    private void CreateSelectionFrame()
+    {
+        if (panelImage == null)
+            return;
+
+        if (selectionFrame == null)
+        {
+            Transform existing = panelImage.transform.Find("SelectionFrame");
+            if (existing != null)
+            {
+                selectionFrame = existing.gameObject;
+            }
+            else
+            {
+                selectionFrame = new GameObject("SelectionFrame", typeof(RectTransform));
+                selectionFrame.layer = panelImage.gameObject.layer;
+                selectionFrame.transform.SetParent(panelImage.transform, false);
+
+                RectTransform frameRect = selectionFrame.GetComponent<RectTransform>();
+                frameRect.anchorMin = Vector2.zero;
+                frameRect.anchorMax = Vector2.one;
+                frameRect.offsetMin = Vector2.zero;
+                frameRect.offsetMax = Vector2.zero;
+
+                CreateSelectionLine("Top");
+                CreateSelectionLine("Bottom");
+                CreateSelectionLine("Left");
+                CreateSelectionLine("Right");
+            }
+        }
+
+        UpdateSelectionFrameSize();
+        selectionFrame.SetActive(isSelected);
+    }
+
+    private void CreateSelectionLine(string lineName)
+    {
+        GameObject lineObject = new GameObject(
+            lineName,
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image)
+        );
+        lineObject.layer = panelImage.gameObject.layer;
+        lineObject.transform.SetParent(selectionFrame.transform, false);
+
+        Image lineImage = lineObject.GetComponent<Image>();
+        lineImage.color = selectedOutlineColor;
+        lineImage.raycastTarget = false;
+        lineImage.maskable = false;
+
+        RectTransform lineRect = lineObject.GetComponent<RectTransform>();
+        lineRect.anchorMin = new Vector2(0.5f, 0.5f);
+        lineRect.anchorMax = new Vector2(0.5f, 0.5f);
+        lineRect.pivot = new Vector2(0.5f, 0.5f);
+    }
+
+    private void UpdateSelectionFrameSize()
+    {
+        if (selectionFrame == null || panelImage == null)
+            return;
+
+        Rect panelRect = panelImage.rectTransform.rect;
+        float width = panelRect.width;
+        float height = panelRect.height;
+        const float thickness = 2f;
+
+        SetSelectionLine("Top", new Vector2(0f, height * 0.5f + selectedFramePadding.y),
+            new Vector2(width + selectedFramePadding.x * 2f, thickness));
+        SetSelectionLine("Bottom", new Vector2(0f, -height * 0.5f - selectedFramePadding.y),
+            new Vector2(width + selectedFramePadding.x * 2f, thickness));
+        SetSelectionLine("Left", new Vector2(-width * 0.5f - selectedFramePadding.x, 0f),
+            new Vector2(thickness, height + selectedFramePadding.y * 2f));
+        SetSelectionLine("Right", new Vector2(width * 0.5f + selectedFramePadding.x, 0f),
+            new Vector2(thickness, height + selectedFramePadding.y * 2f));
+    }
+
+    private void SetSelectionLine(string lineName, Vector2 anchoredPosition, Vector2 sizeDelta)
+    {
+        Transform line = selectionFrame.transform.Find(lineName);
+        if (line == null)
+            return;
+
+        RectTransform lineRect = line.GetComponent<RectTransform>();
+        lineRect.anchoredPosition = anchoredPosition;
+        lineRect.sizeDelta = sizeDelta;
+        line.GetComponent<Image>().color = selectedOutlineColor;
     }
 
     public void OnPointerEnter(PointerEventData eventData)

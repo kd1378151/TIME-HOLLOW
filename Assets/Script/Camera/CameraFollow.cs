@@ -13,6 +13,9 @@ public class CameraFollow : MonoBehaviour
     [Min(0f)] public float lookAheadX = 0.5f;
     [Min(0.01f)] public float verticalSmoothTime = 0.05f;
 
+    [Header("反転後に進行方向を広く見せる")]
+    [Min(0f)] public float reversalDistanceBeforeLookAhead = 3f;
+
     [Header("プレイヤーの画面内の位置")]
     [Range(0f, 1f)] public float playerScreenX = 0.38f;
     [Range(0f, 1f)] public float playerScreenY = 0.28f;
@@ -33,6 +36,11 @@ public class CameraFollow : MonoBehaviour
     private float lookAheadVelocity;
     private float horizontalSmoothingVelocity;
     private float verticalSmoothingVelocity;
+    private float lastTargetX;
+    private float distanceSinceDirectionReversal;
+    private int lastMovementDirection;
+    private int reversalDirection;
+    private int framingDirection = 1;
 
     private void Start()
     {
@@ -50,6 +58,8 @@ public class CameraFollow : MonoBehaviour
         }
 
         followStarted = target != null && target.position.x >= followStartX;
+        if (target != null)
+            lastTargetX = target.position.x;
 
         if (target == null)
             Debug.LogError("CameraFollow: 追従対象が設定されていません。");
@@ -89,9 +99,13 @@ public class CameraFollow : MonoBehaviour
             ? targetRigidbody.linearVelocity.x
             : 0f;
 
-        float desiredLookAhead = Mathf.Abs(horizontalVelocity) > 0.15f
-            ? Mathf.Sign(horizontalVelocity) * lookAheadX
-            : 0f;
+        int movementDirection = Mathf.Abs(horizontalVelocity) > 0.15f
+            ? (int)Mathf.Sign(horizontalVelocity)
+            : 0;
+
+        UpdateReversalLookAhead(movementDirection);
+
+        float desiredLookAhead = movementDirection * lookAheadX;
 
         lookAheadOffset = Mathf.SmoothDamp(
             lookAheadOffset,
@@ -100,7 +114,10 @@ public class CameraFollow : MonoBehaviour
             0.22f
         );
 
-        float horizontalFramingOffset = (0.5f - playerScreenX)
+        float directionalPlayerScreenX = framingDirection < 0
+            ? 1f - playerScreenX
+            : playerScreenX;
+        float horizontalFramingOffset = (0.5f - directionalPlayerScreenX)
             * cam.orthographicSize * 2f * cam.aspect;
         float targetX = target.position.x
             + horizontalFramingOffset
@@ -134,6 +151,43 @@ public class CameraFollow : MonoBehaviour
         );
 
         transform.position = ClampCameraPosition(newPosition);
+    }
+
+    private void UpdateReversalLookAhead(int movementDirection)
+    {
+        if (movementDirection == 0)
+        {
+            lastTargetX = target.position.x;
+            return;
+        }
+
+        // 最初に動き始めた方向は基準として記録し、反転扱いにはしない。
+        if (lastMovementDirection == 0)
+        {
+            lastMovementDirection = movementDirection;
+            lastTargetX = target.position.x;
+            return;
+        }
+
+        if (movementDirection != lastMovementDirection)
+        {
+            lastMovementDirection = movementDirection;
+            reversalDirection = movementDirection;
+            distanceSinceDirectionReversal = 0f;
+        }
+
+        float traveledX = target.position.x - lastTargetX;
+        if (Mathf.Sign(traveledX) == movementDirection)
+        {
+            distanceSinceDirectionReversal += Mathf.Abs(traveledX);
+            if (reversalDirection == movementDirection
+                && distanceSinceDirectionReversal >= reversalDistanceBeforeLookAhead)
+            {
+                framingDirection = reversalDirection;
+            }
+        }
+
+        lastTargetX = target.position.x;
     }
 
     private Vector3 ClampCameraPosition(Vector3 position)

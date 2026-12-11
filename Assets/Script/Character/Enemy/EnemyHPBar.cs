@@ -25,6 +25,15 @@ public class EnemyHPBar : MonoBehaviour
     [SerializeField]
     private Vector3 offset = new Vector3(0f, 2f, 0f);
 
+    [Header("ボス戦中の画面下部固定")]
+    [SerializeField] private bool pinToScreenBottomDuringBossFight;
+    [SerializeField, Range(0.1f, 0.9f)] private float screenBarWidthRatio = 0.7f;
+    [SerializeField] private float maxScreenBarWidth = 1300f;
+    [SerializeField] private float screenBarHeight = 46f;
+    [SerializeField] private float screenBottomMargin = 64f;
+
+    private bool isPinnedToScreen;
+
     private void Awake()
     {
         // ① Inspectorからステータスを取得
@@ -73,10 +82,67 @@ public class EnemyHPBar : MonoBehaviour
     private void Start()
     {
         // Canvasを敵の頭上に配置
-        transform.localPosition = offset;
+        if (!isPinnedToScreen)
+            transform.localPosition = offset;
 
         // 初期HPバーを更新
         UpdateHPBar();
+    }
+
+    public void ShowAtBottomOfScreen()
+    {
+        if (!pinToScreenBottomDuringBossFight || isPinnedToScreen)
+            return;
+
+        Canvas hpCanvas = GetComponentInParent<Canvas>();
+        if (hpCanvas == null)
+        {
+            Debug.LogWarning("ボスHPバーのCanvasが見つかりません。", this);
+            return;
+        }
+
+        hpCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        hpCanvas.worldCamera = null;
+        hpCanvas.overrideSorting = true;
+        hpCanvas.sortingOrder = 5;
+        hpCanvas.transform.SetParent(null, false);
+        hpCanvas.transform.localPosition = Vector3.zero;
+        hpCanvas.transform.localRotation = Quaternion.identity;
+        hpCanvas.transform.localScale = Vector3.one;
+
+        RectTransform canvasRect = hpCanvas.GetComponent<RectTransform>();
+        if (canvasRect != null)
+        {
+            canvasRect.anchorMin = Vector2.zero;
+            canvasRect.anchorMax = Vector2.one;
+            canvasRect.offsetMin = Vector2.zero;
+            canvasRect.offsetMax = Vector2.zero;
+        }
+
+        if (hpSlider != null)
+        {
+            hpSlider.interactable = false;
+
+            RectTransform barRect = hpSlider.GetComponent<RectTransform>();
+            if (barRect != null)
+            {
+                barRect.anchorMin = new Vector2(0.5f, 0f);
+                barRect.anchorMax = new Vector2(0.5f, 0f);
+                barRect.pivot = new Vector2(0.5f, 0f);
+                barRect.anchoredPosition = new Vector2(0f, screenBottomMargin);
+                barRect.sizeDelta = new Vector2(
+                    Mathf.Min(Screen.width * screenBarWidthRatio, maxScreenBarWidth),
+                    screenBarHeight
+                );
+                barRect.localScale = Vector3.one;
+            }
+        }
+
+        GraphicRaycaster raycaster = hpCanvas.GetComponent<GraphicRaycaster>();
+        if (raycaster != null)
+            raycaster.enabled = false;
+
+        isPinnedToScreen = true;
     }
 
     private void Update()

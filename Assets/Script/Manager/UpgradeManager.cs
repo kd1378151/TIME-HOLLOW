@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
+using UnityEngine.EventSystems;
 
 public class UpgradeManager : MonoBehaviour
 {
@@ -61,6 +63,11 @@ public class UpgradeManager : MonoBehaviour
     private Coroutine attackCoroutine;
     private Coroutine timeCoroutine;
 
+    private Image upgradeButtonFrameVisual;
+    private Color upgradeButtonFrameBaseColor;
+    private GameObject insufficientExperiencePopup;
+    private Coroutine insufficientExperienceCoroutine;
+
     // =========================
     // 初期化
     // =========================
@@ -99,6 +106,9 @@ public class UpgradeManager : MonoBehaviour
             upgradeButton.onClick.AddListener(
                 ExecuteSelectedAction
             );
+
+            ConfigureUpgradeButtonHover();
+            CreateInsufficientExperiencePopup();
         }
 
         UpdateExperienceText();
@@ -127,7 +137,13 @@ public class UpgradeManager : MonoBehaviour
         if (node == null)
             return;
 
+        HideInsufficientExperienceMessage();
+
+        if (selectedNode != null && selectedNode != node)
+            selectedNode.SetSelected(false);
+
         selectedNode = node;
+        selectedNode.SetSelected(true);
 
         if (descriptionArea != null)
             descriptionArea.SetActive(true);
@@ -144,6 +160,11 @@ public class UpgradeManager : MonoBehaviour
 
     public void ClearSelection()
     {
+        HideInsufficientExperienceMessage();
+
+        if (selectedNode != null)
+            selectedNode.SetSelected(false);
+
         selectedNode = null;
 
         if (descriptionArea != null)
@@ -151,6 +172,7 @@ public class UpgradeManager : MonoBehaviour
 
         if (upgradeButton != null)
         {
+            SetUpgradeButtonHovered(false);
             upgradeButton.gameObject.SetActive(false);
             upgradeButton.interactable = false;
         }
@@ -160,6 +182,167 @@ public class UpgradeManager : MonoBehaviour
 
         if (releaseButtonArea != null)
             releaseButtonArea.SetActive(false);
+    }
+
+    private void ConfigureUpgradeButtonHover()
+    {
+        Transform frameTransform = upgradeButton.transform.Find(
+            "UpgradeButton_FrameVisual"
+        );
+
+        if (frameTransform == null)
+            return;
+
+        upgradeButtonFrameVisual = frameTransform.GetComponent<Image>();
+        if (upgradeButtonFrameVisual == null)
+            return;
+
+        upgradeButtonFrameBaseColor = upgradeButtonFrameVisual.color;
+
+        EventTrigger trigger = upgradeButton.GetComponent<EventTrigger>();
+        if (trigger == null)
+            trigger = upgradeButton.gameObject.AddComponent<EventTrigger>();
+
+        if (trigger.triggers == null)
+            trigger.triggers = new List<EventTrigger.Entry>();
+
+        EventTrigger.Entry pointerEnter = new EventTrigger.Entry
+        {
+            eventID = EventTriggerType.PointerEnter
+        };
+        pointerEnter.callback.AddListener(_ => SetUpgradeButtonHovered(true));
+        trigger.triggers.Add(pointerEnter);
+
+        EventTrigger.Entry pointerExit = new EventTrigger.Entry
+        {
+            eventID = EventTriggerType.PointerExit
+        };
+        pointerExit.callback.AddListener(_ => SetUpgradeButtonHovered(false));
+        trigger.triggers.Add(pointerExit);
+    }
+
+    private void SetUpgradeButtonHovered(bool hovered)
+    {
+        if (upgradeButtonFrameVisual == null)
+            return;
+
+        upgradeButtonFrameVisual.color = hovered
+            ? Color.Lerp(upgradeButtonFrameBaseColor, Color.black, 0.35f)
+            : upgradeButtonFrameBaseColor;
+    }
+
+    private void CreateInsufficientExperiencePopup()
+    {
+        if (upgradeButton == null || insufficientExperiencePopup != null)
+            return;
+
+        Transform expIconSource = upgradeButton.transform.Find("Exp");
+        Image sourceImage = expIconSource != null
+            ? expIconSource.GetComponent<Image>()
+            : null;
+
+        insufficientExperiencePopup = new GameObject(
+            "InsufficientExperiencePopup",
+            typeof(RectTransform)
+        );
+        insufficientExperiencePopup.layer = upgradeButton.gameObject.layer;
+        insufficientExperiencePopup.transform.SetParent(upgradeButton.transform, false);
+
+        RectTransform popupRect = insufficientExperiencePopup.GetComponent<RectTransform>();
+        popupRect.anchorMin = new Vector2(0.5f, 0.5f);
+        popupRect.anchorMax = new Vector2(0.5f, 0.5f);
+        popupRect.pivot = new Vector2(0.5f, 0.5f);
+        popupRect.anchoredPosition = new Vector2(0f, 88f);
+        popupRect.sizeDelta = new Vector2(240f, 44f);
+
+        GameObject iconObject = new GameObject(
+            "ExperienceIcon",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image)
+        );
+        iconObject.layer = upgradeButton.gameObject.layer;
+        iconObject.transform.SetParent(insufficientExperiencePopup.transform, false);
+
+        RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+        iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+        iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        iconRect.pivot = new Vector2(0.5f, 0.5f);
+        iconRect.anchoredPosition = new Vector2(-78f, 0f);
+        iconRect.sizeDelta = new Vector2(32f, 32f);
+
+        Image iconImage = iconObject.GetComponent<Image>();
+        iconImage.raycastTarget = false;
+        iconImage.preserveAspect = true;
+        if (sourceImage != null)
+            iconImage.sprite = sourceImage.sprite;
+
+        GameObject textObject = new GameObject(
+            "Message",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
+        textObject.layer = upgradeButton.gameObject.layer;
+        textObject.transform.SetParent(insufficientExperiencePopup.transform, false);
+
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.anchorMin = new Vector2(0.5f, 0.5f);
+        textRect.anchorMax = new Vector2(0.5f, 0.5f);
+        textRect.pivot = new Vector2(0.5f, 0.5f);
+        textRect.anchoredPosition = new Vector2(27f, 0f);
+        textRect.sizeDelta = new Vector2(170f, 40f);
+
+        TextMeshProUGUI messageText = textObject.GetComponent<TextMeshProUGUI>();
+        messageText.text = "が足りません";
+        messageText.font = actionButtonText != null ? actionButtonText.font : null;
+        messageText.fontSize = 22f;
+        messageText.fontStyle = FontStyles.Bold;
+        messageText.color = new Color(1f, 0.55f, 0.5f, 1f);
+        messageText.alignment = TextAlignmentOptions.Midline;
+        messageText.textWrappingMode = TextWrappingModes.NoWrap;
+        messageText.raycastTarget = false;
+
+        insufficientExperiencePopup.SetActive(false);
+    }
+
+    private void ShowInsufficientExperienceMessage()
+    {
+        if (insufficientExperiencePopup == null)
+            CreateInsufficientExperiencePopup();
+
+        if (insufficientExperiencePopup == null)
+            return;
+
+        if (insufficientExperienceCoroutine != null)
+            StopCoroutine(insufficientExperienceCoroutine);
+
+        insufficientExperiencePopup.SetActive(true);
+        insufficientExperienceCoroutine = StartCoroutine(
+            HideInsufficientExperienceMessageAfterDelay()
+        );
+    }
+
+    private IEnumerator HideInsufficientExperienceMessageAfterDelay()
+    {
+        yield return new WaitForSeconds(1.8f);
+
+        if (insufficientExperiencePopup != null)
+            insufficientExperiencePopup.SetActive(false);
+
+        insufficientExperienceCoroutine = null;
+    }
+
+    private void HideInsufficientExperienceMessage()
+    {
+        if (insufficientExperienceCoroutine != null)
+        {
+            StopCoroutine(insufficientExperienceCoroutine);
+            insufficientExperienceCoroutine = null;
+        }
+
+        if (insufficientExperiencePopup != null)
+            insufficientExperiencePopup.SetActive(false);
     }
 
     // =========================
@@ -190,11 +373,12 @@ public class UpgradeManager : MonoBehaviour
                 showUpgradeButton
             );
 
+            if (!showUpgradeButton)
+                SetUpgradeButtonHovered(false);
+
             upgradeButton.interactable =
                 showUpgradeButton &&
-                available &&
-                PlayerExperience.SavedExperience >=
-                selectedNode.experienceCost;
+                available;
         }
 
         if (actionButtonText != null)
@@ -250,6 +434,7 @@ public class UpgradeManager : MonoBehaviour
 
         if (!PlayerExperience.TrySpendExperience(cost))
         {
+            ShowInsufficientExperienceMessage();
             RefreshSelectedUI();
             return;
         }

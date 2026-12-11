@@ -733,3 +733,8 @@ MonoBehaviour:
   lowHPColor: {r: 1, g: 0, b: 0, a: 1}
   lowHPThreshold: 0.25
   offset: {x: 0, y: 2, z: 0}
+  pinToScreenBottomDuringBossFight: 1
+  screenBarWidthRatio: 0.7
+  maxScreenBarWidth: 1300
+  screenBarHeight: 46
+  screenBottomMargin: 64

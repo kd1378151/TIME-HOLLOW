@@ -4214,6 +4214,7 @@ MonoBehaviour:
   smoothSpeed: 4
   lookAheadX: 0.5
   verticalSmoothTime: 0.05
+  reversalDistanceBeforeLookAhead: 3
   playerScreenX: 0.38
   playerScreenY: 0.15
   minX: 0

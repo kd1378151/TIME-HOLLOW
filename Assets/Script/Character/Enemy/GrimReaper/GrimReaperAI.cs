@@ -261,6 +261,10 @@ public class GrimReaperAI : MonoBehaviour
         bossArena = arena;
         player = playerTransform;
 
+        EnemyHPBar bossHPBar = GetComponentInChildren<EnemyHPBar>(true);
+        if (bossHPBar != null)
+            bossHPBar.ShowAtBottomOfScreen();
+
         battleStarted = true;
 
         nextAttackTime = Time.time;
