@@ -1507,6 +1507,7 @@ GameObject:
   - component: {fileID: 413515234}
   - component: {fileID: 413515236}
   - component: {fileID: 413515235}
+  - component: {fileID: 1755010002}
   m_Layer: 5
   m_Name: Exp
   m_TagString: Untagged
@@ -1553,7 +1554,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 406db63c8f99e8b49af009f4a051e39f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9d44490bb6ec4178a49e38dc2181e823, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1706,6 +1707,7 @@ GameObject:
   - component: {fileID: 425902361}
   - component: {fileID: 425902363}
   - component: {fileID: 425902362}
+  - component: {fileID: 1755030002}
   m_Layer: 5
   m_Name: Time_Image
   m_TagString: Untagged
@@ -1730,7 +1732,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -700, y: -150}
-  m_SizeDelta: {x: 115, y: 110}
+  m_SizeDelta: {x: 125, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &425902362
 MonoBehaviour:
@@ -1752,7 +1754,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 77b5128c9b6a4be9acb64d6a6db3108f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b0760c591f74493a909a1af3e4eb6fd1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1781,6 +1783,7 @@ GameObject:
   - component: {fileID: 437914678}
   - component: {fileID: 437914680}
   - component: {fileID: 437914679}
+  - component: {fileID: 1755010003}
   m_Layer: 5
   m_Name: Exp_Image
   m_TagString: Untagged
@@ -1805,7 +1808,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 770, y: 472.1}
-  m_SizeDelta: {x: 45, y: 55}
+  m_SizeDelta: {x: 55, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &437914679
 MonoBehaviour:
@@ -1827,7 +1830,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 406db63c8f99e8b49af009f4a051e39f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9d44490bb6ec4178a49e38dc2181e823, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2701,7 +2704,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack7
-  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u52B9\u679C\u30A2\u30C3\u30D7\u30FB\u9178\u7D20\u30B2\u30FC\u30B8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
+  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u52B9\u679C\u30A2\u30C3\u30D7\u30FB\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
   experienceCost: 100
   startUnlocked: 0
   prerequisiteNode: {fileID: 1954088505}
@@ -3666,7 +3669,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time2
-  description: "\u9178\u7D20\u30B2\u30FC\u30B8(\u63A2\u7D22\u6642\u9593)\u304C+60\u3055\u308C\u308B"
+  description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+60\u3055\u308C\u308B"
   experienceCost: 40
   startUnlocked: 0
   prerequisiteNode: {fileID: 1533777174}
@@ -3831,7 +3834,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp7
-  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u52B9\u679C\u30A2\u30C3\u30D7\u30FB\u9178\u7D20\u30B2\u30FC\u30B8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
+  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u52B9\u679C\u30A2\u30C3\u30D7\u30FB\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
   experienceCost: 100
   startUnlocked: 0
   prerequisiteNode: {fileID: 1110221345}
@@ -4009,6 +4012,7 @@ GameObject:
   - component: {fileID: 1060235464}
   - component: {fileID: 1060235466}
   - component: {fileID: 1060235465}
+  - component: {fileID: 1755020002}
   m_Layer: 5
   m_Name: Hp_Image
   m_TagString: Untagged
@@ -4033,7 +4037,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -700, y: 250}
-  m_SizeDelta: {x: 115, y: 110}
+  m_SizeDelta: {x: 125, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1060235465
 MonoBehaviour:
@@ -4055,7 +4059,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 45a921158c5d4a90830c9c7593f2a2c2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 26cfe8f69d00413b8f82474ff28a2252, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -4208,7 +4212,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time4
-  description: "\u9178\u7D20\u30B2\u30FC\u30B8(\u63A2\u7D22\u6642\u9593)\u304C+120\u3055\u308C\u308B"
+  description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+120\u3055\u308C\u308B"
   experienceCost: 80
   startUnlocked: 0
   prerequisiteNode: {fileID: 1203447394}
@@ -4509,7 +4513,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp6
-  description: "\u63A2\u7D22\u4E2D\u306BE\u30DC\u30BF\u30F3\u3067\u9178\u7D20\u30B2\u30FC\u30B8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u9632\u5FA1\u529B\u304C\u4E00\u5B9A\u6642\u9593\u30A2\u30C3\u30D7\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
+  description: "\u63A2\u7D22\u4E2D\u306BE\u30DC\u30BF\u30F3\u3067\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u9632\u5FA1\u529B\u304C\u4E00\u5B9A\u6642\u9593\u30A2\u30C3\u30D7\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
   experienceCost: 40
   startUnlocked: 0
   prerequisiteNode: {fileID: 1901550021}
@@ -5381,7 +5385,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time3
-  description: "\u9178\u7D20\u30B2\u30FC\u30B8(\u63A2\u7D22\u6642\u9593)\u304C+90\u3055\u308C\u308B"
+  description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+90\u3055\u308C\u308B"
   experienceCost: 60
   startUnlocked: 0
   prerequisiteNode: {fileID: 915748231}
@@ -7624,7 +7628,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time1
-  description: "\u9178\u7D20\u30B2\u30FC\u30B8(\u63A2\u7D22\u6642\u9593)\u304C+30\u3055\u308C\u308B"
+  description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+30\u3055\u308C\u308B"
   experienceCost: 20
   startUnlocked: 1
   prerequisiteNode: {fileID: 0}
@@ -7789,7 +7793,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time7
-  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u9178\u7D20\u30B2\u30FC\u30B8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
+  description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
   experienceCost: 100
   startUnlocked: 0
   prerequisiteNode: {fileID: 1830688203}
@@ -8289,7 +8293,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: OS
+  m_text: SP
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
   m_sharedMaterial: {fileID: -1187056733371942148, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
@@ -8579,7 +8583,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time5
-  description: "\u9178\u7D20\u30B2\u30FC\u30B8(\u63A2\u7D22\u6642\u9593)\u304C+150\u3055\u308C\u308B"
+  description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+150\u3055\u308C\u308B"
   experienceCost: 100
   startUnlocked: 0
   prerequisiteNode: {fileID: 1080323721}
@@ -9224,6 +9228,116 @@ MonoBehaviour:
   selectedFramePadding: {x: 3, y: 3}
   lockedRouteColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   availableRouteColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!95 &1755010002
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 413515233}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9535de16484f430abcbb26b94d12399d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!95 &1755010003
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437914677}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9535de16484f430abcbb26b94d12399d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!95 &1755020002
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1060235463}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 1e541c4292bd4649af123252644b2be1, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!95 &1755020003
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1966535616}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 886f9641d2fd4041860a5e8e421d533b, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!95 &1755030002
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 425902360}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ae864827c0414a49816282f399c14716, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1762424233
 GameObject:
   m_ObjectHideFlags: 0
@@ -10365,7 +10479,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time6
-  description: "\u63A2\u7D22\u4E2D\u306BT\u30DC\u30BF\u30F3\u3067\u9178\u7D20\u30B2\u30FC\u30B8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u7121\u6575\u3067\u56DE\u907F\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
+  description: "\u63A2\u7D22\u4E2D\u306BT\u30DC\u30BF\u30F3\u3067\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u7121\u6575\u3067\u56DE\u907F\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
   experienceCost: 40
   startUnlocked: 0
   prerequisiteNode: {fileID: 1203447394}
@@ -10742,7 +10856,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time8
-  description: "\u9178\u7D20\u30B2\u30FC\u30B8(\u63A2\u7D22\u6642\u9593)\u304C+150\u3055\u308C\u308B"
+  description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+150\u3055\u308C\u308B"
   experienceCost: 100
   startUnlocked: 0
   prerequisiteNode: {fileID: 1633463484}
@@ -11146,7 +11260,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack6
-  description: "\u63A2\u7D22\u4E2D\u306BR\u30DC\u30BF\u30F3\u3067\u9178\u7D20\u30B2\u30FC\u30B8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u653B\u6483\u529B\u304C\u4E00\u5B9A\u6642\u9593\u30A2\u30C3\u30D7\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
+  description: "\u63A2\u7D22\u4E2D\u306BR\u30DC\u30BF\u30F3\u3067\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u653B\u6483\u529B\u304C\u4E00\u5B9A\u6642\u9593\u30A2\u30C3\u30D7\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
   experienceCost: 40
   startUnlocked: 0
   prerequisiteNode: {fileID: 1267631180}
@@ -11187,6 +11301,7 @@ GameObject:
   - component: {fileID: 1966535617}
   - component: {fileID: 1966535619}
   - component: {fileID: 1966535618}
+  - component: {fileID: 1755020003}
   m_Layer: 5
   m_Name: Attack_Image
   m_TagString: Untagged
@@ -11211,7 +11326,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -700, y: 50}
-  m_SizeDelta: {x: 115, y: 110}
+  m_SizeDelta: {x: 125, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1966535618
 MonoBehaviour:
@@ -11233,7 +11348,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 83fdd88d0cee4ad79e2a29523f8f0973, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8eabaf3c5e0748c59ca1c06574479ecf, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

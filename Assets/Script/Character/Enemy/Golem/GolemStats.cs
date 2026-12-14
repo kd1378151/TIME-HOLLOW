@@ -83,7 +83,7 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
         {
             int reward = enemyExperience.experienceReward;
 
-            playerExperience.AddExperience(reward);
+            enemyExperience.DropExperienceSouls(playerExperience);
 
             Debug.Log("ゴーレム討伐！獲得経験値：" + reward);
         }

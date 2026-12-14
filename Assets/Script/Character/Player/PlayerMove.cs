@@ -56,6 +56,7 @@ public class PlayerMovement : MonoBehaviour
     private bool jumpRequested;
     private bool isGrounded;
 
+    public float HorizontalInput => moveInput;
     public bool IsGrounded => isGrounded;
 
     private bool isDashing = false;

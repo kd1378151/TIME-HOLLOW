@@ -12,6 +12,7 @@ public class CameraFollow : MonoBehaviour
     [Min(0.1f)] public float smoothSpeed = 4f;
     [Min(0f)] public float lookAheadX = 0.5f;
     [Min(0.01f)] public float verticalSmoothTime = 0.05f;
+    [Min(0f)] public float followDeadZone = 0.18f;
 
     [Header("反転後に進行方向を広く見せる")]
     [Min(0f)] public float reversalDistanceBeforeLookAhead = 3f;
@@ -99,8 +100,11 @@ public class CameraFollow : MonoBehaviour
             ? targetRigidbody.linearVelocity.x
             : 0f;
 
-        int movementDirection = Mathf.Abs(horizontalVelocity) > 0.15f
-            ? (int)Mathf.Sign(horizontalVelocity)
+        float directionSource = playerMovement != null
+            ? playerMovement.HorizontalInput
+            : horizontalVelocity;
+        int movementDirection = Mathf.Abs(directionSource) > 0.15f
+            ? (int)Mathf.Sign(directionSource)
             : 0;
 
         UpdateReversalLookAhead(movementDirection);
@@ -128,6 +132,8 @@ public class CameraFollow : MonoBehaviour
 
         Vector3 targetPosition = new Vector3(targetX, targetY, transform.position.z);
         targetPosition = ClampCameraPosition(targetPosition);
+        targetPosition.x = ApplyDeadZone(targetPosition.x, transform.position.x);
+        targetPosition.y = ApplyDeadZone(targetPosition.y, transform.position.y);
 
         float smoothTime = 1f / Mathf.Max(0.1f, smoothSpeed);
         Vector3 newPosition = new Vector3(
@@ -151,6 +157,16 @@ public class CameraFollow : MonoBehaviour
         );
 
         transform.position = ClampCameraPosition(newPosition);
+    }
+
+    private float ApplyDeadZone(float desired, float current)
+    {
+        float difference = desired - current;
+        float distance = Mathf.Abs(difference);
+        if (distance <= followDeadZone)
+            return current;
+
+        return current + Mathf.Sign(difference) * (distance - followDeadZone);
     }
 
     private void UpdateReversalLookAhead(int movementDirection)

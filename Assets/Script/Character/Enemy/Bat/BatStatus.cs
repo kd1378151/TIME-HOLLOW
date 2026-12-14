@@ -149,7 +149,7 @@ public class BatStats : MonoBehaviour, IEnemyStatus
         {
             int reward = enemyExperience.experienceReward;
 
-            playerExperience.AddExperience(reward);
+            enemyExperience.DropExperienceSouls(playerExperience);
 
             Debug.Log("コウモリ討伐！獲得経験値：" + reward);
         }

@@ -269,7 +269,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd7faabeede67814e9d919109a29097e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyExperience
-  experienceReward: 100
+  experienceReward: 1
+  experienceSoulPrefab: {fileID: 100000, guid: a0e4ed205d144edb8678e63eef4bc199, type: 3}
 --- !u!114 &8737889884800116025
 MonoBehaviour:
   m_ObjectHideFlags: 0

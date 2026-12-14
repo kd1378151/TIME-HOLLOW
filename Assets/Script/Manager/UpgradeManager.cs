@@ -276,6 +276,10 @@ public class UpgradeManager : MonoBehaviour
         iconImage.preserveAspect = true;
         if (sourceImage != null)
             iconImage.sprite = sourceImage.sprite;
+        Animator popupAnimator = iconObject.AddComponent<Animator>();
+        popupAnimator.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>(
+            "Animation/ExperienceSoulLoop"
+        );
 
         GameObject textObject = new GameObject(
             "Message",

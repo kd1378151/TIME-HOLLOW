@@ -125,9 +125,7 @@ public class EnemyStats : MonoBehaviour
             {
                 Debug.Log("④ 獲得経験値: " + enemyExperience.experienceReward);
 
-                playerExperience.AddExperience(
-                    enemyExperience.experienceReward
-                );
+                enemyExperience.DropExperienceSouls(playerExperience);
             }
         }
 
