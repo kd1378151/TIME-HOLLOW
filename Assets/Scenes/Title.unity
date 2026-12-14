@@ -1264,6 +1264,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1578847131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578847127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b169eba26bb7d52409c291d39b4f99fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.UI.MenuSelectionKeeper
+  eventSystem: {fileID: 1578847129}
+  inputModule: {fileID: 1578847128}
+  primaryButton: {fileID: 630825702}
 --- !u!1001 &8244637163768451451
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1276,13 +1291,33 @@ PrefabInstance:
       propertyPath: m_Name
       value: AppRoot
       objectReference: {fileID: 0}
+    - target: {fileID: 2965444524515008314, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_settingUseFade
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2965444524515008314, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_mainMenuUseFade
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.13932
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.6824
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1321,21 +1356,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
---- !u!114 &1578847131
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1578847127}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b169eba26bb7d52409c291d39b4f99fc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::TimeHollow.UI.MenuSelectionKeeper
-  eventSystem: {fileID: 1578847129}
-  inputModule: {fileID: 1578847128}
-  primaryButton: {fileID: 630825702}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
