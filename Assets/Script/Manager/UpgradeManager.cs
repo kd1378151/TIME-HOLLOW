@@ -408,9 +408,8 @@ public class UpgradeManager : MonoBehaviour
 
                 costText.text = cost.ToString();
 
-                costText.color =
-                    PlayerExperience.SavedExperience >= cost
-                    ? Color.black
+                costText.color = PlayerExperience.SavedExperience >= cost
+                    ? Color.white
                     : Color.red;
             }
         }

@@ -423,18 +423,6 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3185077401708253474, guid: 0037ac5a93890e944a88f071d623506f, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 22.37
-      objectReference: {fileID: 0}
-    - target: {fileID: 3185077401708253474, guid: 0037ac5a93890e944a88f071d623506f, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -5.159
-      objectReference: {fileID: 0}
-    - target: {fileID: 3185077401708253474, guid: 0037ac5a93890e944a88f071d623506f, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6861189209267148854, guid: ec52c8583bf4c3940bcec188d4044f4e, type: 3}
       propertyPath: player
       value: 
@@ -482,6 +470,18 @@ PrefabInstance:
     - target: {fileID: 8780257530797107593, guid: ec52c8583bf4c3940bcec188d4044f4e, type: 3}
       propertyPath: m_Name
       value: Golem
+      objectReference: {fileID: 0}
+    - target: {fileID: 3185077401708253474, guid: 0037ac5a93890e944a88f071d623506f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 22.37
+      objectReference: {fileID: 0}
+    - target: {fileID: 3185077401708253474, guid: 0037ac5a93890e944a88f071d623506f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5.159
+      objectReference: {fileID: 0}
+    - target: {fileID: 3185077401708253474, guid: 0037ac5a93890e944a88f071d623506f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5163,7 +5163,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -4.7, y: -0.39999962}
-  m_SizeDelta: {x: 500, y: 78}
+  m_SizeDelta: {x: 706, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &668429939
 MonoBehaviour:
@@ -6120,7 +6120,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f52d2a10ea8a05848bfe3aa0b6644102, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerExperience
-  currentExperience: 0
+  currentExperience: 100
   experienceText: {fileID: 1607798529}
   countUpDuration: 0.5
 --- !u!1 &1172790146
@@ -6589,7 +6589,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 80, y: -40}
-  m_SizeDelta: {x: 257.14285, y: 50}
+  m_SizeDelta: {x: 360, y: 50}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1367277910
 MonoBehaviour:
@@ -156368,6 +156368,14 @@ MonoBehaviour:
   playerStatus: {fileID: 1154564501}
   hpSlider: {fileID: 452319806}
   hpFill: {fileID: 1878829472}
+  oxygenSlider: {fileID: 0}
+  oxygenFill: {fileID: 0}
+  damageLagColor: {r: 0.65, g: 0.03, b: 0.03, a: 1}
+  damageLagDelay: 0.7
+  damageLagShrinkSpeed: 1.5
+  damageLagCornerInset: 4
+  lowHPPulseDuration: 3
+  lowHPColorTransitionSpeed: 1.5
   hpBarRect: {fileID: 452319805}
   hpBackgroundRect: {fileID: 1745687363}
   maxWidthAtFullHP: 1800
@@ -156377,7 +156385,8 @@ MonoBehaviour:
   oxygenBackgroundRect: {fileID: 668429938}
   maxWidthAtFullOxygen: 1800
   maxOxygenAtFullWidth: 700
-  minimumOxygenWidthRatio: 0.14285715
+  minimumOxygenAtMinimumWidth: 100
+  minimumOxygenWidthRatio: 0.2
   hpText: {fileID: 886530067}
   normalColor: {r: 0, g: 1, b: 0, a: 1}
   lowHPColor: {r: 1, g: 0, b: 0, a: 1}
@@ -156767,3 +156776,4 @@ SceneRoots:
   - {fileID: 274701959}
   - {fileID: 885216058}
   - {fileID: 392375010}
+  - {fileID: 1367473630}

@@ -24,6 +24,13 @@ public sealed class ButtonHoverDarken : MonoBehaviour,
     private void Awake()
     {
         button = GetComponent<Button>();
+        if (GetComponent<UpgradeNode>() != null)
+        {
+            // スキルパネルはUpgradeNode側で背景だけを暗くする。
+            enabled = false;
+            return;
+        }
+
         targetGraphic = button != null ? button.targetGraphic : null;
         if (targetGraphic == null)
             return;

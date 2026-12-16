@@ -256,7 +256,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp1
   description: "\u6700\u5927HP\u304C+20\u3055\u308C\u308B"
-  experienceCost: 20
+  experienceCost: 2
   startUnlocked: 1
   prerequisiteNode: {fileID: 0}
   isReleaseNode: 0
@@ -559,7 +559,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp2
   description: "\u6700\u5927HP\u304C+40\u3055\u308C\u308B"
-  experienceCost: 40
+  experienceCost: 4
   startUnlocked: 0
   prerequisiteNode: {fileID: 200932505}
   isReleaseNode: 0
@@ -2709,7 +2709,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack7
   description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u52B9\u679C\u30A2\u30C3\u30D7\u30FB\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
-  experienceCost: 100
+  experienceCost: 6
   startUnlocked: 0
   prerequisiteNode: {fileID: 1954088505}
   isReleaseNode: 0
@@ -3029,7 +3029,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack1
   description: "\u653B\u6483\u529B\u304C+2\u3055\u308C\u308B"
-  experienceCost: 20
+  experienceCost: 2
   startUnlocked: 1
   prerequisiteNode: {fileID: 0}
   isReleaseNode: 0
@@ -3676,7 +3676,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time2
   description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+60\u3055\u308C\u308B"
-  experienceCost: 40
+  experienceCost: 4
   startUnlocked: 0
   prerequisiteNode: {fileID: 1533777174}
   isReleaseNode: 0
@@ -3842,7 +3842,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp7
   description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u52B9\u679C\u30A2\u30C3\u30D7\u30FB\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
-  experienceCost: 100
+  experienceCost: 6
   startUnlocked: 0
   prerequisiteNode: {fileID: 1110221345}
   isReleaseNode: 0
@@ -4221,7 +4221,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time4
   description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+120\u3055\u308C\u308B"
-  experienceCost: 80
+  experienceCost: 8
   startUnlocked: 0
   prerequisiteNode: {fileID: 1203447394}
   isReleaseNode: 0
@@ -4523,7 +4523,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp6
   description: "\u63A2\u7D22\u4E2D\u306BE\u30DC\u30BF\u30F3\u3067\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u9632\u5FA1\u529B\u304C\u4E00\u5B9A\u6642\u9593\u30A2\u30C3\u30D7\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
-  experienceCost: 40
+  experienceCost: 4
   startUnlocked: 0
   prerequisiteNode: {fileID: 1901550021}
   isReleaseNode: 1
@@ -5396,7 +5396,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time3
   description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+90\u3055\u308C\u308B"
-  experienceCost: 60
+  experienceCost: 6
   startUnlocked: 0
   prerequisiteNode: {fileID: 915748231}
   isReleaseNode: 0
@@ -5776,7 +5776,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack3
   description: "\u653B\u6483\u529B\u304C+6\u3055\u308C\u308B"
-  experienceCost: 60
+  experienceCost: 6
   startUnlocked: 0
   prerequisiteNode: {fileID: 1347232654}
   isReleaseNode: 0
@@ -6231,7 +6231,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack2
   description: "\u653B\u6483\u529B\u304C+4\u3055\u308C\u308B"
-  experienceCost: 40
+  experienceCost: 4
   startUnlocked: 0
   prerequisiteNode: {fileID: 679371622}
   isReleaseNode: 0
@@ -7643,7 +7643,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time1
   description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+30\u3055\u308C\u308B"
-  experienceCost: 20
+  experienceCost: 2
   startUnlocked: 1
   prerequisiteNode: {fileID: 0}
   isReleaseNode: 0
@@ -7809,7 +7809,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time7
   description: "\u30B9\u30AD\u30EB\u304C\u5F37\u5316\u3055\u308C\u308B(\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u6D88\u8CBB\u91CF\u6E1B\u5C11)"
-  experienceCost: 100
+  experienceCost: 6
   startUnlocked: 0
   prerequisiteNode: {fileID: 1830688203}
   isReleaseNode: 0
@@ -8600,7 +8600,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time5
   description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+150\u3055\u308C\u308B"
-  experienceCost: 100
+  experienceCost: 10
   startUnlocked: 0
   prerequisiteNode: {fileID: 1080323721}
   isReleaseNode: 0
@@ -9053,7 +9053,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack4
   description: "\u653B\u6483\u529B\u304C+8"
-  experienceCost: 80
+  experienceCost: 8
   startUnlocked: 0
   prerequisiteNode: {fileID: 1267631180}
   isReleaseNode: 0
@@ -9219,7 +9219,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp8
   description: "\u6700\u5927HP\u304C+100\u3055\u308C\u308B"
-  experienceCost: 100
+  experienceCost: 10
   startUnlocked: 0
   prerequisiteNode: {fileID: 1772630720}
   isReleaseNode: 0
@@ -9705,7 +9705,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp5
   description: "\u6700\u5927HP\u304C+100\u3055\u308C\u308B"
-  experienceCost: 100
+  experienceCost: 10
   startUnlocked: 0
   prerequisiteNode: {fileID: 1826703560}
   isReleaseNode: 0
@@ -9871,7 +9871,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack8
   description: "\u653B\u6483\u529B\u304C+10\u3055\u308C\u308B"
-  experienceCost: 100
+  experienceCost: 10
   startUnlocked: 0
   prerequisiteNode: {fileID: 1795525291}
   isReleaseNode: 0
@@ -10035,7 +10035,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack5
   description: "\u653B\u6483\u529B\u304C+10\u3055\u308C\u308B"
-  experienceCost: 100
+  experienceCost: 10
   startUnlocked: 0
   prerequisiteNode: {fileID: 1694320290}
   isReleaseNode: 0
@@ -10338,7 +10338,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp4
   description: "\u6700\u5927HP\u304C+80\u3055\u308C\u308B"
-  experienceCost: 80
+  experienceCost: 8
   startUnlocked: 0
   prerequisiteNode: {fileID: 1901550021}
   isReleaseNode: 0
@@ -10503,7 +10503,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time6
   description: "\u63A2\u7D22\u4E2D\u306BT\u30DC\u30BF\u30F3\u3067\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u7121\u6575\u3067\u56DE\u907F\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
-  experienceCost: 40
+  experienceCost: 4
   startUnlocked: 0
   prerequisiteNode: {fileID: 1203447394}
   isReleaseNode: 1
@@ -10881,7 +10881,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Time8
   description: "\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8(\u63A2\u7D22\u6642\u9593)\u304C+150\u3055\u308C\u308B"
-  experienceCost: 100
+  experienceCost: 10
   startUnlocked: 0
   prerequisiteNode: {fileID: 1633463484}
   isReleaseNode: 0
@@ -11045,7 +11045,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Hp3
   description: "\u6700\u5927HP\u304C+60\u3055\u308C\u308B"
-  experienceCost: 60
+  experienceCost: 6
   startUnlocked: 0
   prerequisiteNode: {fileID: 218732498}
   isReleaseNode: 0
@@ -11287,7 +11287,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNode
   nodeId: Attack6
   description: "\u63A2\u7D22\u4E2D\u306BR\u30DC\u30BF\u30F3\u3067\u30BD\u30A6\u30EB\u30DD\u30A4\u30F3\u30C8\u3092\u6D88\u8CBB\u3059\u308B\u4EE3\u308F\u308A\u306B\u653B\u6483\u529B\u304C\u4E00\u5B9A\u6642\u9593\u30A2\u30C3\u30D7\u3059\u308B\u30B9\u30AD\u30EB\u304C\u89E3\u653E\u3055\u308C\u308B"
-  experienceCost: 40
+  experienceCost: 4
   startUnlocked: 0
   prerequisiteNode: {fileID: 1267631180}
   isReleaseNode: 1
@@ -11829,17 +11829,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2081856587}
   m_CullTransparentMesh: 1
---- !u!1660057539 &9223372036854775807
-SceneRoots:
-  m_ObjectHideFlags: 0
-  m_Roots:
-  - {fileID: 519420032}
-  - {fileID: 619394802}
-  - {fileID: 1148534043}
-  - {fileID: 648057020}
-  - {fileID: 464419756}
-  - {fileID: 714804021}
-  - {fileID: 506503973}
 --- !u!114 &5000000000001111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11850,8 +11839,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11865,8 +11854,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11880,8 +11869,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11895,8 +11884,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11910,8 +11899,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11925,8 +11914,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11940,8 +11929,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11955,8 +11944,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11970,8 +11959,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -11985,8 +11974,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12000,8 +11989,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12015,8 +12004,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12030,8 +12019,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12045,8 +12034,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12060,8 +12049,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12075,8 +12064,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12090,8 +12079,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12105,8 +12094,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12120,8 +12109,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12135,8 +12124,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12150,8 +12139,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12165,8 +12154,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12180,8 +12169,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12195,8 +12184,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12210,8 +12199,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
@@ -12225,8 +12214,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
   pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   transitionDuration: 0.08
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 519420032}
+  - {fileID: 619394802}
+  - {fileID: 1148534043}
+  - {fileID: 648057020}
+  - {fileID: 464419756}
+  - {fileID: 714804021}
+  - {fileID: 506503973}

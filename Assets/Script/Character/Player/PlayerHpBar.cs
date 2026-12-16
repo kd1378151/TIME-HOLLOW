@@ -36,7 +36,8 @@ public class PlayerHPBar : MonoBehaviour
     [SerializeField] private RectTransform oxygenBackgroundRect;
     [SerializeField] private float maxWidthAtFullOxygen = 1800f;
     [SerializeField] private float maxOxygenAtFullWidth = 700f;
-    [SerializeField, Range(0f, 1f)] private float minimumOxygenWidthRatio = 0.14285715f;
+    [SerializeField] private float minimumOxygenAtMinimumWidth = 100f;
+    [SerializeField, Range(0f, 1f)] private float minimumOxygenWidthRatio = 0.2f;
 
     [Header("HP数値表示")]
     [SerializeField] private TextMeshProUGUI hpText;
@@ -65,6 +66,7 @@ public class PlayerHPBar : MonoBehaviour
     private float previousSP;
     private float spendLagTimer;
     private bool hasPreviousSP;
+    private bool hasSpendLag;
     private float lowHPPulseTime;
     private float lowHPColorBlend;
     private bool wasLowHP;
@@ -122,11 +124,12 @@ public class PlayerHPBar : MonoBehaviour
             hasInitialHPWidths
         );
 
-        UpdateBarWidth(
+        UpdateOxygenBarWidth(
             oxygenBarRect,
             playerStatus.maxExplorationTime,
             maxWidthAtFullOxygen,
             maxOxygenAtFullWidth,
+            minimumOxygenAtMinimumWidth,
             minimumOxygenWidthRatio
         );
 
@@ -231,6 +234,7 @@ public class PlayerHPBar : MonoBehaviour
             typeof(Image)
         );
         lagObject.transform.SetParent(sourceFill.transform.parent, false);
+        // Current HP/SP fill draws after this image, keeping the lag bar underneath it.
         lagObject.transform.SetSiblingIndex(sourceFill.transform.GetSiblingIndex());
 
         var rect = (RectTransform)lagObject.transform;
@@ -248,6 +252,7 @@ public class PlayerHPBar : MonoBehaviour
         lagFill.color = damageLagColor;
         lagFill.raycastTarget = false;
         lagFill.maskable = sourceFill.maskable;
+        lagObject.SetActive(false);
         return lagFill;
     }
 
@@ -298,7 +303,15 @@ public class PlayerHPBar : MonoBehaviour
         }
 
         delayedHP = Mathf.Max(current, delayedHP);
-        UpdateLagSegment(damageLagFill, hpFill, current, delayedHP, maximum);
+        UpdateLagSegment(
+            damageLagFill,
+            hpFill,
+            0f,
+            delayedHP,
+            maximum,
+            true,
+            current
+        );
     }
 
     private void HandleExplorationTimeSpent(float amount)
@@ -307,26 +320,14 @@ public class PlayerHPBar : MonoBehaviour
             return;
 
         float current = playerStatus.currentExplorationTime;
-        if (hasPreviousSP)
-        {
-            float passiveDropSinceLastUpdate = Mathf.Max(
-                0f,
-                previousSP - current - amount
-            );
-            if (spendLagTimer <= 0f)
-            {
-                delayedSP = Mathf.Max(current, delayedSP - passiveDropSinceLastUpdate);
-            }
-        }
-        else
-        {
-            delayedSP = current + amount;
-            hasPreviousSP = true;
-        }
-
-        delayedSP = Mathf.Max(delayedSP, current + amount);
+        delayedSP = Mathf.Min(
+            current + amount,
+            playerStatus.maxExplorationTime
+        );
         previousSP = current;
+        hasPreviousSP = true;
         spendLagTimer = damageLagDelay;
+        hasSpendLag = true;
     }
 
     private void UpdateSpendLagFill(float current, float maximum)
@@ -342,18 +343,13 @@ public class PlayerHPBar : MonoBehaviour
         }
         else
         {
-            if (current < previousSP)
-            {
-                // 消費後の待機中は赤ゲージの右端を固定し、通常の時間減少を反映しない。
-                if (spendLagTimer <= 0f)
-                {
-                    delayedSP = Mathf.Max(current, delayedSP - (previousSP - current));
-                }
-            }
-            else if (current > previousSP)
+            // 時間経過による減少だけでは赤ゲージを作らない。
+            // 回復時は、HPバーと同様に遅延値を現在値へ戻す。
+            if (current > previousSP)
             {
                 delayedSP = current;
                 spendLagTimer = 0f;
+                hasSpendLag = false;
             }
 
             previousSP = current;
@@ -361,6 +357,13 @@ public class PlayerHPBar : MonoBehaviour
 
         if (maximum <= 0f)
         {
+            spendLagFill.gameObject.SetActive(false);
+            return;
+        }
+
+        if (!hasSpendLag)
+        {
+            delayedSP = current;
             spendLagFill.gameObject.SetActive(false);
             return;
         }
@@ -376,18 +379,37 @@ public class PlayerHPBar : MonoBehaviour
                 current,
                 maximum * damageLagShrinkSpeed * Time.deltaTime
             );
+
+            if (delayedSP <= current)
+                hasSpendLag = false;
         }
 
-        delayedSP = Mathf.Max(current, delayedSP);
-        UpdateLagSegment(spendLagFill, oxygenFill, current, delayedSP, maximum);
+        if (!hasSpendLag)
+        {
+            spendLagFill.gameObject.SetActive(false);
+            return;
+        }
+
+        delayedSP = Mathf.Min(delayedSP, maximum);
+        UpdateLagSegment(
+            spendLagFill,
+            oxygenFill,
+            0f,
+            delayedSP,
+            maximum,
+            true,
+            current
+        );
     }
 
     private void UpdateLagSegment(
         Image lagFill,
         Image sourceFill,
-        float current,
-        float delayed,
-        float maximum)
+        float segmentStart,
+        float segmentEnd,
+        float maximum,
+        bool fillFromLeft,
+        float current)
     {
         if (lagFill == null || sourceFill == null || maximum <= 0f)
             return;
@@ -400,18 +422,21 @@ public class PlayerHPBar : MonoBehaviour
         float insetRatio = width > 0f
             ? Mathf.Clamp01(damageLagCornerInset / width)
             : 0f;
-        // 左端は現在HPの塗りに少し潜り込ませ、丸い継ぎ目に隙間が出ないようにする。
-        float startRatio = Mathf.Max(
-            Mathf.Clamp01(current / maximum) - insetRatio,
-            insetRatio
-        );
+        // 赤ゲージは左端から敷き、現在の塗りの後ろに重ねる。
+        float currentRatio = Mathf.Clamp01(current / maximum);
+        float startRatio = fillFromLeft
+            ? 0f
+            : Mathf.Clamp01(segmentStart / maximum);
         float endRatio = Mathf.Min(
-            Mathf.Clamp01(delayed / maximum),
+            Mathf.Clamp01(segmentEnd / maximum),
             1f - insetRatio
         );
 
-        damageLagFill.gameObject.SetActive(endRatio > startRatio);
-        if (endRatio <= startRatio)
+        bool shouldShow = fillFromLeft
+            ? endRatio > currentRatio
+            : endRatio > startRatio;
+        lagFill.gameObject.SetActive(shouldShow);
+        if (!shouldShow)
             return;
 
         RectTransform sourceRect = sourceFill.rectTransform;
@@ -506,6 +531,29 @@ public class PlayerHPBar : MonoBehaviour
             minimumWidthRatio,
             1f
         );
+
+        Vector2 size = barRect.sizeDelta;
+        size.x = fullWidth * widthRatio;
+        barRect.sizeDelta = size;
+    }
+
+    private static void UpdateOxygenBarWidth(
+        RectTransform barRect,
+        float currentMaximum,
+        float fullWidth,
+        float valueAtFullWidth,
+        float valueAtMinimumWidth,
+        float minimumWidthRatio)
+    {
+        if (barRect == null || fullWidth <= 0f)
+            return;
+
+        float progress = Mathf.InverseLerp(
+            valueAtMinimumWidth,
+            Mathf.Max(valueAtMinimumWidth + 1f, valueAtFullWidth),
+            currentMaximum
+        );
+        float widthRatio = Mathf.Lerp(minimumWidthRatio, 1f, progress);
 
         Vector2 size = barRect.sizeDelta;
         size.x = fullWidth * widthRatio;

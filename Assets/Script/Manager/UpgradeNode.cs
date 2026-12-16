@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
+using TMPro;
 
 public class UpgradeNode : MonoBehaviour,
     IPointerEnterHandler,
@@ -85,6 +86,9 @@ public class UpgradeNode : MonoBehaviour,
     private bool isSelected;
     private Color basePanelColor;
     private GameObject selectionFrame;
+    private TMP_Text[] panelTexts;
+    private Color[] basePanelTextColors;
+    private Image hoverOverlay;
 
     public bool IsPurchased
     {
@@ -125,6 +129,9 @@ public class UpgradeNode : MonoBehaviour,
 
         if (panelImage == null)
             panelImage = GetComponent<Image>();
+
+        CachePanelTextColors();
+        CreateHoverOverlay();
 
         CreateSelectionFrame();
 
@@ -263,13 +270,85 @@ public class UpgradeNode : MonoBehaviour,
         if (panelImage == null)
             return;
 
-        panelImage.color = isHovered
-            ? Color.Lerp(
-                basePanelColor,
-                Color.black,
-                hoverDarkenAmount
-            )
-            : basePanelColor;
+        panelImage.color = basePanelColor;
+        if (hoverOverlay != null)
+            hoverOverlay.gameObject.SetActive(isHovered);
+
+        RestorePanelTextColors();
+    }
+
+    private void CreateHoverOverlay()
+    {
+        if (panelImage == null)
+            return;
+
+        Transform existing = panelImage.transform.Find("HoverDarkenOverlay");
+        if (existing != null)
+        {
+            hoverOverlay = existing.GetComponent<Image>();
+        }
+        else
+        {
+            GameObject overlayObject = new GameObject(
+                "HoverDarkenOverlay",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image)
+            );
+            overlayObject.layer = panelImage.gameObject.layer;
+            overlayObject.transform.SetParent(panelImage.transform, false);
+            hoverOverlay = overlayObject.GetComponent<Image>();
+        }
+
+        if (hoverOverlay == null)
+            return;
+
+        RectTransform overlayRect = hoverOverlay.rectTransform;
+        overlayRect.anchorMin = Vector2.zero;
+        overlayRect.anchorMax = Vector2.one;
+        overlayRect.offsetMin = Vector2.zero;
+        overlayRect.offsetMax = Vector2.zero;
+
+        hoverOverlay.sprite = panelImage.sprite;
+        hoverOverlay.type = panelImage.type;
+        hoverOverlay.fillMethod = panelImage.fillMethod;
+        hoverOverlay.fillOrigin = panelImage.fillOrigin;
+        hoverOverlay.fillClockwise = panelImage.fillClockwise;
+        hoverOverlay.fillAmount = panelImage.fillAmount;
+        hoverOverlay.pixelsPerUnitMultiplier = panelImage.pixelsPerUnitMultiplier;
+        hoverOverlay.color = new Color(0f, 0f, 0f, hoverDarkenAmount);
+        hoverOverlay.raycastTarget = false;
+        hoverOverlay.maskable = panelImage.maskable;
+        hoverOverlay.transform.SetAsFirstSibling();
+        hoverOverlay.gameObject.SetActive(isHovered);
+    }
+
+    private void CachePanelTextColors()
+    {
+        panelTexts = GetComponentsInChildren<TMP_Text>(true);
+        basePanelTextColors = new Color[panelTexts.Length];
+
+        for (int i = 0; i < panelTexts.Length; i++)
+        {
+            if (panelTexts[i] != null)
+                basePanelTextColors[i] = panelTexts[i].color;
+        }
+    }
+
+    private void RestorePanelTextColors()
+    {
+        if (panelTexts == null || basePanelTextColors == null)
+            return;
+
+        int count = Mathf.Min(panelTexts.Length, basePanelTextColors.Length);
+        for (int i = 0; i < count; i++)
+        {
+            if (panelTexts[i] != null)
+            {
+                panelTexts[i].color = basePanelTextColors[i];
+                panelTexts[i].transform.SetAsLastSibling();
+            }
+        }
     }
 
     public void UpdateVisual()
