@@ -613,6 +613,7 @@ GameObject:
   - component: {fileID: 665466340}
   - component: {fileID: 665466339}
   - component: {fileID: 665466342}
+  - component: {fileID: 5000000000000101}
   m_Layer: 5
   m_Name: RestartButton
   m_TagString: Untagged
@@ -716,8 +717,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5075426869712868030, guid: 3a8005f1079f4e245a3cf05bffaa60b1, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0bec11e63eb14445ac6ecbb99f070387, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -838,6 +839,7 @@ GameObject:
   - component: {fileID: 805790000}
   - component: {fileID: 805789999}
   - component: {fileID: 805790002}
+  - component: {fileID: 5000000000000202}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -941,8 +943,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5075426869712868030, guid: 3a8005f1079f4e245a3cf05bffaa60b1, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0bec11e63eb14445ac6ecbb99f070387, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1568,3 +1570,34 @@ SceneRoots:
   - {fileID: 262217141}
   - {fileID: 806930859}
   - {fileID: 1523905319}
+
+--- !u!114 &5000000000000101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665466337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
+  pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  transitionDuration: 0.08
+--- !u!114 &5000000000000202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805789997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
+  pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  transitionDuration: 0.08

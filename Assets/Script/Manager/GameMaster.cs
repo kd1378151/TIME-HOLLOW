@@ -330,6 +330,7 @@ public class GameMaster : MonoBehaviour
         if (m_isStarting || m_isTimeOver) return;
         if (m_playerStatus == null) return;
 
+        float timeBeforeSpend = m_playerStatus.currentExplorationTime;
         m_times += reduction;
 
         float maxTime = m_playerStatus.maxExplorationTime;
@@ -337,6 +338,10 @@ public class GameMaster : MonoBehaviour
         m_dispayTime = Mathf.Max(0, maxTime - m_times);
 
         m_playerStatus.currentExplorationTime = m_dispayTime;
+
+        m_playerStatus.NotifyExplorationTimeSpent(
+            Mathf.Max(0f, timeBeforeSpend - m_dispayTime)
+        );
 
         if (m_times >= maxTime)
         {

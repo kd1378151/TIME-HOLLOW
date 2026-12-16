@@ -360,7 +360,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 2000, y: 1200}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &299174060
 MonoBehaviour:
@@ -375,14 +375,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: ebb5ef4a53c5f8c419f62d7b1f61cc19, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -625,12 +625,24 @@ PrefabInstance:
       value: AppRoot
       objectReference: {fileID: 0}
     - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1521.5658
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 407.61935
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4084117172516913225, guid: 7755786beff2db94c9f9ef302594b673, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2309,6 +2321,7 @@ GameObject:
   - component: {fileID: 1763620657}
   - component: {fileID: 1763620656}
   - component: {fileID: 1763620659}
+  - component: {fileID: 5000000000000808}
   m_Layer: 5
   m_Name: Back Button
   m_TagString: Untagged
@@ -2412,8 +2425,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5075426869712868030, guid: 3a8005f1079f4e245a3cf05bffaa60b1, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0bec11e63eb14445ac6ecbb99f070387, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -3547,3 +3560,19 @@ SceneRoots:
   - {fileID: 355140976}
   - {fileID: 712675770}
   - {fileID: 808288684}
+
+--- !u!114 &5000000000000808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1763620654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8825b6692a364fab9651f505bad313a4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  hoverColor: {r: 0.62, g: 0.62, b: 0.62, a: 1}
+  pressedColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  transitionDuration: 0.08

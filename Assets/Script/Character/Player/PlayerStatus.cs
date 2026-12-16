@@ -5,6 +5,8 @@ using TimeHollow.Audio;
 
 public class PlayerStatus : MonoBehaviour
 {
+    public event System.Action<float> ExplorationTimeSpent;
+
     [Header("体力")]
     public int maxHP = 100;
     public int currentHP = 100;
@@ -47,6 +49,12 @@ public class PlayerStatus : MonoBehaviour
     private bool isDead = false;
 
     private DamageFlash damageFlash;
+
+    public void NotifyExplorationTimeSpent(float amount)
+    {
+        if (amount > 0f)
+            ExplorationTimeSpent?.Invoke(amount);
+    }
 
     [Header("ゲームオーバー暗転")]
     [SerializeField] private float gameOverFadeDuration = 2f;
