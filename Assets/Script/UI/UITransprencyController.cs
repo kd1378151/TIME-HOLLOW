@@ -31,10 +31,12 @@ public class UITransparencyController : MonoBehaviour
         mainCamera = Camera.main;
 
         var stageScene = gameObject.scene;
-        // The persistent scene transition overlay has its own opacity.
+        // Include inactive HUD elements, but leave world-space text and the stage fade alone.
         uiGraphics = System.Array.FindAll(
             FindObjectsByType<Graphic>(FindObjectsInactive.Include),
-            graphic => graphic.gameObject.scene == stageScene && graphic != stageIntroFade
+            graphic => graphic.gameObject.scene == stageScene
+                && graphic != stageIntroFade
+                && graphic.GetComponentInParent<Canvas>(true) != null
         );
 
         canvasGroups = new CanvasGroup[uiGraphics.Length];
@@ -76,6 +78,11 @@ public class UITransparencyController : MonoBehaviour
             if (graphic == null || !graphic.isActiveAndEnabled)
                 continue;
 
+            Canvas canvas = graphic.canvas;
+            CanvasGroup group = canvasGroups[i];
+            if (canvas == null || group == null)
+                continue;
+
             RectTransform rect =
                 graphic.rectTransform;
 
@@ -83,10 +90,10 @@ public class UITransparencyController : MonoBehaviour
             rect.GetWorldCorners(corners);
 
             Vector2 min = RectTransformUtility.WorldToScreenPoint(
-                graphic.canvas.worldCamera, corners[0]);
+                canvas.worldCamera, corners[0]);
 
             Vector2 max = RectTransformUtility.WorldToScreenPoint(
-                graphic.canvas.worldCamera, corners[2]);
+                canvas.worldCamera, corners[2]);
 
             Rect uiRect = Rect.MinMaxRect(
                 min.x, min.y, max.x, max.y
@@ -99,8 +106,8 @@ public class UITransparencyController : MonoBehaviour
                 ? transparentAlpha
                 : normalAlpha;
 
-            canvasGroups[i].alpha = Mathf.Lerp(
-                canvasGroups[i].alpha,
+            group.alpha = Mathf.Lerp(
+                group.alpha,
                 targetAlpha,
                 Time.deltaTime * fadeSpeed
             );
