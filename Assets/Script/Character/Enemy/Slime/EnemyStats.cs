@@ -16,6 +16,7 @@ public class EnemyStats : MonoBehaviour
     private Animator animator;
     private bool isDead = false;
     private DamageFlash damageFlash;
+    private Collider2D[] colliders;
 
     private EnemyExperience enemyExperience;
     private bool experienceGiven = false;
@@ -31,6 +32,7 @@ public class EnemyStats : MonoBehaviour
         damageFlash = GetComponentInChildren<DamageFlash>();
         enemyAI = GetComponent<EnemyAI>();
         enemyExperience = GetComponent<EnemyExperience>();
+        colliders = GetComponentsInChildren<Collider2D>(true);
     }
 
     void Update()
@@ -103,6 +105,8 @@ public class EnemyStats : MonoBehaviour
     {
         isDead = true;
 
+        DisableDeathColliders();
+
         Debug.Log("① 敵の死亡処理が呼ばれました");
 
         // 敵AIを停止
@@ -132,6 +136,30 @@ public class EnemyStats : MonoBehaviour
         if (animator != null)
         {
             animator.SetTrigger("Death");
+        }
+    }
+
+    private void DisableDeathColliders()
+    {
+        if (colliders == null)
+        {
+            colliders = GetComponentsInChildren<Collider2D>(true);
+        }
+
+        foreach (Collider2D enemyCollider in colliders)
+        {
+            if (enemyCollider != null)
+            {
+                enemyCollider.enabled = false;
+            }
+        }
+
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body != null)
+        {
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0f;
+            body.bodyType = RigidbodyType2D.Kinematic;
         }
     }
 

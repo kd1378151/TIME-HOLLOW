@@ -22,6 +22,7 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
 
     // 死神AI
     private GrimReaperAI grimReaperAI;
+    private Collider2D[] colliders;
 
     // 最大HPを取得
     public int MaxHP => maxHP;
@@ -45,6 +46,7 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
 
         // GrimReaperAIを取得
         grimReaperAI = GetComponent<GrimReaperAI>();
+        colliders = GetComponentsInChildren<Collider2D>(true);
 
         if (grimReaperAI == null)
         {
@@ -94,6 +96,8 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
 
         isDead = true;
 
+        DisableDeathColliders();
+
         Debug.Log("死神のHPが0になりました！");
 
         // Animatorが存在するか確認
@@ -108,6 +112,30 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
 
         // 死亡アニメーション終了後にクリアシーンへ移動
         StartCoroutine(WaitForDeathAnimation());
+    }
+
+    private void DisableDeathColliders()
+    {
+        if (colliders == null)
+        {
+            colliders = GetComponentsInChildren<Collider2D>(true);
+        }
+
+        foreach (Collider2D enemyCollider in colliders)
+        {
+            if (enemyCollider != null)
+            {
+                enemyCollider.enabled = false;
+            }
+        }
+
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body != null)
+        {
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0f;
+            body.bodyType = RigidbodyType2D.Kinematic;
+        }
     }
 
     // 死亡アニメーション終了待ち

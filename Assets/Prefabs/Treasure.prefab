@@ -176,11 +176,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2996ba2a78742e8aa7bcc919c6c7ca2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreasurePickup
-  experienceReward: 100
-  experienceLabel: {fileID: 4325050828327397900}
-  displayDuration: 3
-  maxAlpha: 1
-  minAlpha: 0
+  experienceReward: 5
+  experienceSoulPrefab: {fileID: 100000, guid: a0e4ed205d144edb8678e63eef4bc199, type: 3}
 --- !u!1 &4682075636827258249
 GameObject:
   m_ObjectHideFlags: 0

@@ -12,6 +12,7 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
     private Animator animator;
     private GolemAttackHitbox attackHitbox;
     private GolemChase golemChase;
+    private Collider2D[] colliders;
 
     // 経験値関連
     private EnemyExperience enemyExperience;
@@ -31,6 +32,7 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
         attackHitbox = GetComponentInChildren<GolemAttackHitbox>(true);
         golemChase = GetComponent<GolemChase>();
         damageFlash = GetComponentInChildren<DamageFlash>();
+        colliders = GetComponentsInChildren<Collider2D>(true);
 
         // ゴーレムの獲得経験値を取得
         enemyExperience = GetComponent<EnemyExperience>();
@@ -73,6 +75,8 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
 
         isDead = true;
 
+        DisableDeathColliders();
+
         Debug.Log("ゴーレム死亡");
 
         // =========================
@@ -108,14 +112,6 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
             golemChase.enabled = false;
         }
 
-        // Rigidbodyの移動停止
-        Rigidbody2D rb = GetComponent<Rigidbody2D>();
-
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector2.zero;
-        }
-
         // 攻撃判定を停止
         EndAttackHit();
 
@@ -129,6 +125,30 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
         else
         {
             Destroy(gameObject);
+        }
+    }
+
+    private void DisableDeathColliders()
+    {
+        if (colliders == null)
+        {
+            colliders = GetComponentsInChildren<Collider2D>(true);
+        }
+
+        foreach (Collider2D enemyCollider in colliders)
+        {
+            if (enemyCollider != null)
+            {
+                enemyCollider.enabled = false;
+            }
+        }
+
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body != null)
+        {
+            body.linearVelocity = Vector2.zero;
+            body.angularVelocity = 0f;
+            body.bodyType = RigidbodyType2D.Kinematic;
         }
     }
 
