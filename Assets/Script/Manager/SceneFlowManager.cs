@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.Serialization;
+using UnityEngine.SceneManagement;
 
 public class SceneFlowManager : MonoBehaviour
 {
@@ -27,6 +28,8 @@ public class SceneFlowManager : MonoBehaviour
     [SerializeField] private bool m_resultUseFade = true;
     [FormerlySerializedAs("m_upradeUseFade")]
     [SerializeField] private bool m_upgradeUseFade = true;
+
+    private string m_sceneBeforeSetting = string.Empty;
 
     [Header("終了シーンの暗転設定")]
     [SerializeField] private bool m_gameOverUseFade = true;
@@ -69,7 +72,8 @@ public class SceneFlowManager : MonoBehaviour
     // 通常シーン
     public void LoadTitleScene()
     {
-        LoadScene(m_titleSceneName, m_titleUseFade);
+        // タイトル画面は起動フローから外し、タイトルへ戻る操作はメインメニューへ戻す。
+        LoadScene(m_mainMenuSceneName, m_mainMenuUseFade);
     }
 
     public void LoadMainMenuScene()
@@ -79,7 +83,30 @@ public class SceneFlowManager : MonoBehaviour
 
     public void LoadSettingScene()
     {
+        string activeSceneName = SceneManager.GetActiveScene().name;
+        if (!string.IsNullOrEmpty(activeSceneName) && activeSceneName != m_settingSceneName)
+            m_sceneBeforeSetting = activeSceneName;
+
         LoadScene(m_settingSceneName, m_settingUseFade);
+    }
+
+    public void LoadSceneBeforeSetting()
+    {
+        string sceneName = string.IsNullOrEmpty(m_sceneBeforeSetting)
+            ? m_mainMenuSceneName
+            : m_sceneBeforeSetting;
+
+        // Title is excluded from the build; legacy paths that pointed there return to MainMenu.
+        if (sceneName == m_titleSceneName)
+            sceneName = m_mainMenuSceneName;
+
+        bool useFade = sceneName == m_expeditionEndSceneName || sceneName == m_upgradeSceneName ? false
+            : sceneName == m_stageSceneName ? m_stageUseFade
+            : sceneName == m_gameOverSceneName ? m_gameOverUseFade
+            : sceneName == m_clearSceneName ? m_clearUseFade
+            : m_mainMenuUseFade;
+
+        LoadScene(sceneName, useFade);
     }
 
     public void LoadStageScene()

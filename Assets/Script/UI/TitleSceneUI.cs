@@ -19,6 +19,7 @@ public class TitleSceneUI : MonoBehaviour
         {
             startPromptText = GetComponentInChildren<TMP_Text>(true);
         }
+
     }
 
     private void Update()

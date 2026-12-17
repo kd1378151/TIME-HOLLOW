@@ -14,4 +14,9 @@ public class ExpeditionEndController : MonoBehaviour
             endText.gameObject.SetActive(true);
         }
     }
+
+    public void OpenSettings()
+    {
+        SceneFlowManager.Instance?.LoadSettingScene();
+    }
 }

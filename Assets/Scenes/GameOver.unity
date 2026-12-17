@@ -825,7 +825,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RETURN TITLE
+  m_text: RETURN MENU
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
   m_sharedMaterial: {fileID: -1187056733371942148, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}

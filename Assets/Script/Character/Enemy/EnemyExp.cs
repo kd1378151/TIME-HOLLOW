@@ -5,9 +5,9 @@ using System.Collections.Generic;
 public class EnemyExperience : MonoBehaviour
 {
     public const float SoulPrefabBaseScale = 0.15f;
-    public const float SoulDisplayScale = 0.08f;
+    public const float SoulDisplayScale = 0.07f;
     // Treasure collider size (0.9 x 0.75) expanded by 10% for soul placement.
-    public static readonly Vector2 SoulSpawnAreaSize = new Vector2(0.99f, 0.825f);
+    public static readonly Vector2 SoulSpawnAreaSize = new Vector2(1.14f, 0.95f);
 
     [Header("獲得経験値")]
     [Range(1, 9)]

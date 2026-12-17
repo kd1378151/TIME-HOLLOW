@@ -128,6 +128,11 @@ public class UpgradeManager : MonoBehaviour
         );
     }
 
+    public void OpenSettings()
+    {
+        SceneFlowManager.Instance?.LoadSettingScene();
+    }
+
     // =========================
     // パネル選択
     // =========================

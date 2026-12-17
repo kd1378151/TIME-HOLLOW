@@ -885,7 +885,7 @@ GameObject:
   - component: {fileID: 3827205394044462599}
   - component: {fileID: 8975456637868003701}
   m_Layer: 5
-  m_Name: Return to Title
+  m_Name: Return to Main Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -939,8 +939,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5075426869712868030, guid: 3a8005f1079f4e245a3cf05bffaa60b1, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0bec11e63eb14445ac6ecbb99f070387, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1918,8 +1918,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5075426869712868030, guid: 3a8005f1079f4e245a3cf05bffaa60b1, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0bec11e63eb14445ac6ecbb99f070387, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2760,7 +2760,7 @@ GameObject:
   - component: {fileID: 2811399939227985935}
   - component: {fileID: 684884549046887652}
   m_Layer: 5
-  m_Name: Return to Title
+  m_Name: Return to Main Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2813,7 +2813,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Return to Title
+  m_text: Return to Main Menu
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
   m_sharedMaterial: {fileID: -1187056733371942148, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
@@ -3653,8 +3653,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5075426869712868030, guid: 3a8005f1079f4e245a3cf05bffaa60b1, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0bec11e63eb14445ac6ecbb99f070387, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -3935,8 +3935,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5075426869712868030, guid: 3a8005f1079f4e245a3cf05bffaa60b1, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0bec11e63eb14445ac6ecbb99f070387, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -4225,7 +4225,7 @@ GameObject:
   - component: {fileID: 7986316543686958997}
   - component: {fileID: 2336742672999800443}
   m_Layer: 5
-  m_Name: TAB  Menu
+  m_Name: TAB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4278,7 +4278,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TAB  Menu
+  m_text: TAB
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}
   m_sharedMaterial: {fileID: -1187056733371942148, guid: a5c27cc547d5ab44fa7fe4ed96e50071, type: 2}

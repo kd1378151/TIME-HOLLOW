@@ -1,10 +1,19 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using TimeHollow.UI;
 
 public class SettingSceneManager : MonoBehaviour
 {
-    // メインメニューへ戻るボタン
+    // Settingへ遷移する前のシーンへ戻るボタン
     public void ReturnToMainMenu()
     {
-        SceneFlowManager.Instance?.LoadMainMenuScene();
+        Scene stageSetting = SceneManager.GetSceneByName(PauseMenu.StageSettingSceneName);
+        if (stageSetting.IsValid() && stageSetting.isLoaded)
+        {
+            SceneFlowManager.Instance?.LoadTitleScene();
+            return;
+        }
+
+        SceneFlowManager.Instance?.LoadSceneBeforeSetting();
     }
 }

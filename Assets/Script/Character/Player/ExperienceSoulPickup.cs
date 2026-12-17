@@ -11,7 +11,7 @@ public class ExperienceSoulPickup : MonoBehaviour
     private const float PlacementHalfWidth = 0.34f;
     private const float PlacementHalfHeight = 0.31f;
     private const float ReferenceScale = 0.15f;
-    private const float PlacementOverlapAllowance = 0.72f;
+    private const float PlacementOverlapAllowance = 0.58f;
     private static readonly HashSet<ExperienceSoulPickup> ActivePickups = new HashSet<ExperienceSoulPickup>();
 
     private float elapsed;

@@ -25,7 +25,7 @@ public class TreasurePickup : MonoBehaviour
         collected = true;
         BoxCollider2D chestCollider = GetComponent<BoxCollider2D>();
         pendingSoulCenter = transform.position;
-        pendingSoulSpawnArea = chestCollider.bounds.size * 1.1f;
+        pendingSoulSpawnArea = chestCollider.bounds.size * 1.2f;
         chestCollider.enabled = false;
 
         playerExperience.AddExperience(experienceReward);
