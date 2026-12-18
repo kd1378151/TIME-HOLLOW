@@ -251,7 +251,6 @@ public class BatAI : MonoBehaviour
 
                     currentState = BatState.Chase;
 
-                    Debug.Log("コウモリが追尾を再開！");
                 }
 
                 break;
@@ -394,7 +393,6 @@ public class BatAI : MonoBehaviour
 
         UpdateFacing(chargeDirection);
 
-        Debug.Log("コウモリが突進準備！");
     }
 
     // =====================================
@@ -422,7 +420,6 @@ public class BatAI : MonoBehaviour
 
         retreatTimer = retreatDuration;
 
-        Debug.Log("コウモリが後退して助走！");
     }
 
     // =====================================
@@ -450,7 +447,6 @@ public class BatAI : MonoBehaviour
 
         animator.SetBool("IsMoving", true);
 
-        Debug.Log("コウモリが突進！");
     }
 
     // =====================================
@@ -474,12 +470,6 @@ public class BatAI : MonoBehaviour
 
         cooldownTimer = chargeCooldown;
 
-        Debug.Log(
-            "突進終了！ プレイヤー命中：" +
-            hasHitPlayer +
-            " / 障害物衝突：" +
-            hasHitObstacle
-        );
 
         StartRecovery(recoveryTime);
     }
@@ -501,7 +491,6 @@ public class BatAI : MonoBehaviour
 
         animator.SetBool("IsMoving", false);
 
-        Debug.Log("コウモリが待機！ 時間：" + duration);
     }
 
     // =====================================
@@ -561,7 +550,6 @@ public class BatAI : MonoBehaviour
         animator.SetBool("IsAwake", true);
         animator.SetTrigger("WakeUp");
 
-        Debug.Log("コウモリが起床！");
     }
 
     // =====================================
@@ -580,7 +568,6 @@ public class BatAI : MonoBehaviour
             returnController.CancelReturn();
         }
 
-        Debug.Log("コウモリが攻撃されてプレイヤーを発見！");
 
         WakeUp();
     }
@@ -599,7 +586,6 @@ public class BatAI : MonoBehaviour
         if (enemyHPBar != null)
             enemyHPBar.gameObject.SetActive(true);
 
-        Debug.Log("コウモリが追尾を開始！");
     }
 
     // =====================================
@@ -630,7 +616,6 @@ public class BatAI : MonoBehaviour
         if (enemyHPBar != null)
             enemyHPBar.gameObject.SetActive(false);
 
-        Debug.Log("コウモリが眠りにつきます");
     }
 
     // =====================================
@@ -711,7 +696,6 @@ public class BatAI : MonoBehaviour
 
         hasHitObstacle = true;
 
-        Debug.Log("コウモリが壁・床に衝突！");
 
         PlayStunEffect();
 
@@ -761,7 +745,6 @@ public class BatAI : MonoBehaviour
 
         animator.Play(sleepAnimationName, 0, 0f);
 
-        Debug.Log("コウモリが眠りました。再びプレイヤーを感知できます！");
     }
 
     // =====================================
@@ -773,7 +756,6 @@ public class BatAI : MonoBehaviour
         if (currentState != BatState.Recovery)
             return;
 
-        Debug.Log("コウモリが攻撃されて気絶から復帰！");
 
         // 気絶エフェクトを解除
         StopStunEffect();
@@ -787,9 +769,5 @@ public class BatAI : MonoBehaviour
 
         animator.SetBool("IsMoving", false);
 
-        Debug.Log(
-            "気絶解除後の待機開始！ 時間：" +
-            stunCancelWaitDuration
-        );
     }
 }

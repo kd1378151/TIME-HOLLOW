@@ -29,7 +29,7 @@ public class GameMaster : MonoBehaviour
 
     [Header("攻撃時の探索時間減少")]
     [SerializeField] private float attack1TimeReduction = 5f;
-    [SerializeField] private float attack2TimeReduction = 7f;
+    [SerializeField] private float attack2TimeReduction = 6f;
 
     private bool m_isStarting = true;
     private PlayerAttack m_playerAttack;
@@ -70,8 +70,6 @@ public class GameMaster : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning(
-                "PlayerStatusが見つかりません。GameMasterの設定を確認してください。");
         }
 
         NewGameStart();
@@ -226,7 +224,6 @@ public class GameMaster : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("Select Menu is not assigned.");
         }
     }
 
@@ -286,9 +283,6 @@ public class GameMaster : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning(
-                "FadePanelが見つかりません。Canvas内の設定を確認してください。"
-            );
         }
 
         // 演出終了後に操作を許可

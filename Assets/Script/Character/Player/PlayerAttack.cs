@@ -178,7 +178,6 @@ public class PlayerAttack : MonoBehaviour
 
             golem.TakeDamage(damage);
 
-            Debug.Log("プレイヤーの攻撃がゴーレムに命中！ ダメージ：" + damage);
 
             return;
         }
@@ -196,9 +195,6 @@ public class PlayerAttack : MonoBehaviour
 
             bat.TakeDamage(damage);
 
-            Debug.Log(
-                "プレイヤーの攻撃がコウモリに命中！ ダメージ：" + damage
-            );
 
             return;
         }

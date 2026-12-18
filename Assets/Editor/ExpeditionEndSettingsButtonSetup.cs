@@ -23,15 +23,8 @@ public static class ExpeditionEndSettingsButtonSetup
         if (EditorPrefs.GetBool(CompletedKey, false))
             return;
 
-        try
-        {
-            if (Setup())
-                EditorPrefs.SetBool(CompletedKey, true);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogException(exception);
-        }
+        if (Setup())
+            EditorPrefs.SetBool(CompletedKey, true);
     }
 
     private static bool Setup()
@@ -41,7 +34,6 @@ public static class ExpeditionEndSettingsButtonSetup
             .FirstOrDefault();
         if (optionSprite == null)
         {
-            Debug.LogError("Could not load the Option sprite from " + OptionImagePath);
             return false;
         }
 
@@ -58,7 +50,6 @@ public static class ExpeditionEndSettingsButtonSetup
         {
             if (openedHere)
                 EditorSceneManager.CloseScene(scene, true);
-            Debug.LogError("Canvas or ExpeditionEndController not found in " + ScenePath);
             return false;
         }
 
@@ -109,7 +100,6 @@ public static class ExpeditionEndSettingsButtonSetup
         if (openedHere)
             EditorSceneManager.CloseScene(scene, true);
 
-        Debug.Log("Settings button added to the lower-right of ExpeditionEnd.");
         return true;
     }
 }

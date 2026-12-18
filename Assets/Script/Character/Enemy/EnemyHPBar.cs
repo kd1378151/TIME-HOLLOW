@@ -17,6 +17,12 @@ public class EnemyHPBar : MonoBehaviour
     [SerializeField] private Color normalColor = Color.green;
     [SerializeField] private Color lowHPColor = Color.red;
 
+    [Header("被ダメージ後の遅延ゲージ")]
+    [SerializeField] private Color damageLagColor = new Color(0.65f, 0.03f, 0.03f, 1f);
+    [SerializeField, Min(0f)] private float damageLagDelay = 0.7f;
+    [SerializeField, Min(0.01f)] private float damageLagShrinkSpeed = 1.5f;
+    [SerializeField, Min(0f)] private float damageLagCornerInset = 4f;
+
     [Header("赤色に変わるHP割合")]
     [SerializeField, Range(0f, 1f)]
     private float lowHPThreshold = 0.25f;
@@ -33,9 +39,17 @@ public class EnemyHPBar : MonoBehaviour
     [SerializeField] private float screenBottomMargin = 64f;
 
     private bool isPinnedToScreen;
+    private Canvas hpCanvas;
+    private Image damageLagFill;
+    private float delayedHP;
+    private float previousHP;
+    private float damageLagTimer;
+    private bool hasPreviousHP;
 
     private void Awake()
     {
+        hpCanvas = GetComponentInParent<Canvas>();
+
         // ① Inspectorからステータスを取得
         if (enemyStatusComponent != null)
         {
@@ -61,21 +75,13 @@ public class EnemyHPBar : MonoBehaviour
             }
         }
 
-        // ③ 取得結果を確認
-        if (enemyStatus != null)
+        if (pinToScreenBottomDuringBossFight)
         {
-            Debug.Log(
-                "敵ステータス取得成功！ 最大HP：" +
-                enemyStatus.MaxHP,
-                this
-            );
-        }
-        else
-        {
-            Debug.LogError(
-                "敵ステータスの取得に失敗しました。GolemStatsとIEnemyStatusを確認してください。",
-                this
-            );
+            CreateDamageLagFill();
+
+            // ボス用ゲージは、戦闘開始の通知が来るまでCanvasごと隠す。
+            if (hpCanvas != null)
+                hpCanvas.enabled = false;
         }
     }
 
@@ -94,10 +100,10 @@ public class EnemyHPBar : MonoBehaviour
         if (!pinToScreenBottomDuringBossFight || isPinnedToScreen)
             return;
 
-        Canvas hpCanvas = GetComponentInParent<Canvas>();
+        if (hpCanvas == null)
+            hpCanvas = GetComponentInParent<Canvas>();
         if (hpCanvas == null)
         {
-            Debug.LogWarning("ボスHPバーのCanvasが見つかりません。", this);
             return;
         }
 
@@ -142,6 +148,7 @@ public class EnemyHPBar : MonoBehaviour
         if (raycaster != null)
             raycaster.enabled = false;
 
+        hpCanvas.enabled = true;
         isPinnedToScreen = true;
     }
 
@@ -163,6 +170,9 @@ public class EnemyHPBar : MonoBehaviour
             if (hpFill != null)
                 hpFill.color = lowHPColor;
 
+            if (damageLagFill != null)
+                damageLagFill.gameObject.SetActive(false);
+
             return;
         }
 
@@ -178,6 +188,8 @@ public class EnemyHPBar : MonoBehaviour
             hpSlider.value = enemyStatus.CurrentHP;
         }
 
+        UpdateDamageLagFill(enemyStatus.CurrentHP, enemyStatus.MaxHP);
+
         // HPに応じて色を変更
         if (hpFill != null)
         {
@@ -185,5 +197,105 @@ public class EnemyHPBar : MonoBehaviour
                 ? lowHPColor
                 : normalColor;
         }
+    }
+
+    private void CreateDamageLagFill()
+    {
+        if (hpFill == null || hpFill.transform.parent == null)
+            return;
+
+        GameObject lagObject = new GameObject(
+            "BossHP_DamageLagFill",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image)
+        );
+        lagObject.transform.SetParent(hpFill.transform.parent, false);
+        lagObject.transform.SetSiblingIndex(hpFill.transform.GetSiblingIndex());
+
+        RectTransform lagRect = lagObject.GetComponent<RectTransform>();
+        lagRect.anchorMin = Vector2.zero;
+        lagRect.anchorMax = Vector2.one;
+        lagRect.offsetMin = Vector2.zero;
+        lagRect.offsetMax = Vector2.zero;
+        lagRect.localScale = Vector3.one;
+
+        damageLagFill = lagObject.GetComponent<Image>();
+        damageLagFill.sprite = hpFill.sprite;
+        damageLagFill.material = hpFill.material;
+        damageLagFill.type = Image.Type.Sliced;
+        damageLagFill.pixelsPerUnitMultiplier = hpFill.pixelsPerUnitMultiplier;
+        damageLagFill.color = damageLagColor;
+        damageLagFill.raycastTarget = false;
+        damageLagFill.maskable = hpFill.maskable;
+        lagObject.SetActive(false);
+    }
+
+    private void UpdateDamageLagFill(float current, float maximum)
+    {
+        if (damageLagFill == null || hpFill == null)
+            return;
+
+        if (!hasPreviousHP)
+        {
+            delayedHP = current;
+            previousHP = current;
+            hasPreviousHP = true;
+        }
+        else
+        {
+            if (current < previousHP)
+            {
+                damageLagTimer = damageLagDelay;
+            }
+            else if (current > previousHP)
+            {
+                delayedHP = current;
+                damageLagTimer = 0f;
+            }
+
+            previousHP = current;
+        }
+
+        if (damageLagTimer > 0f)
+        {
+            damageLagTimer = Mathf.Max(0f, damageLagTimer - Time.deltaTime);
+        }
+        else
+        {
+            delayedHP = Mathf.MoveTowards(
+                delayedHP,
+                current,
+                maximum * damageLagShrinkSpeed * Time.deltaTime
+            );
+        }
+
+        delayedHP = Mathf.Clamp(delayedHP, current, maximum);
+
+        RectTransform parentRect = damageLagFill.transform.parent as RectTransform;
+        if (parentRect == null)
+            return;
+
+        float width = parentRect.rect.width;
+        float insetRatio = width > 0f
+            ? Mathf.Clamp01(damageLagCornerInset / width)
+            : 0f;
+        float currentRatio = Mathf.Clamp01(current / maximum);
+        float delayedRatio = Mathf.Min(
+            Mathf.Clamp01(delayedHP / maximum),
+            1f - insetRatio
+        );
+
+        bool shouldShow = delayedRatio > currentRatio;
+        damageLagFill.gameObject.SetActive(shouldShow);
+        if (!shouldShow)
+            return;
+
+        RectTransform sourceRect = hpFill.rectTransform;
+        RectTransform lagRect = damageLagFill.rectTransform;
+        lagRect.anchorMin = new Vector2(0f, sourceRect.anchorMin.y);
+        lagRect.anchorMax = new Vector2(delayedRatio, sourceRect.anchorMax.y);
+        lagRect.offsetMin = new Vector2(0f, sourceRect.offsetMin.y);
+        lagRect.offsetMax = new Vector2(0f, sourceRect.offsetMax.y);
     }
 }

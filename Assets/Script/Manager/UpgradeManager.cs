@@ -68,6 +68,11 @@ public class UpgradeManager : MonoBehaviour
     private GameObject insufficientExperiencePopup;
     private Coroutine insufficientExperienceCoroutine;
 
+    private CanvasGroup upgradeEffectCanvasGroup;
+    private Image upgradeEffectFlash;
+    private TextMeshProUGUI upgradeEffectText;
+    private Coroutine upgradeEffectCoroutine;
+
     // =========================
     // 初期化
     // =========================
@@ -109,6 +114,7 @@ public class UpgradeManager : MonoBehaviour
 
             ConfigureUpgradeButtonHover();
             CreateInsufficientExperiencePopup();
+            CreateUpgradeEffectOverlay();
         }
 
         UpdateExperienceText();
@@ -117,15 +123,6 @@ public class UpgradeManager : MonoBehaviour
         ClearSelection();
         UpdateAllNodes();
 
-        Debug.Log(
-            "【スキル初期設定】" +
-            "回避消費時間=" +
-            PlayerUpgradeData.DashSkillTimeCost +
-            " 距離=" +
-            PlayerUpgradeData.DashSkillDistance +
-            " 移動時間=" +
-            PlayerUpgradeData.DashSkillMoveDuration
-        );
     }
 
     public void OpenSettings()
@@ -453,10 +450,8 @@ public class UpgradeManager : MonoBehaviour
                 selectedNode.skillToRelease
             );
 
-            Debug.Log(
-                "スキル解放：" +
-                selectedNode.skillToRelease
-            );
+            PlayUpgradeEffect(selectedNode.upgradeType, true);
+
         }
         else
         {
@@ -508,11 +503,6 @@ public class UpgradeManager : MonoBehaviour
                         selectedNode.dashSkillCostReduction
                     );
 
-                    Debug.Log(
-                        "【瞬間回避強化完了】" +
-                        "消費時間=" +
-                        PlayerUpgradeData.DashSkillTimeCost
-                    );
 
                     break;
 
@@ -532,9 +522,8 @@ public class UpgradeManager : MonoBehaviour
                 oldTime
             );
 
-            Debug.Log(
-                "強化完了：" + selectedNode.nodeId
-            );
+            PlayUpgradeEffect(selectedNode.upgradeType);
+
         }
 
         PlayerUpgradeData.MarkPurchased(
@@ -545,6 +534,147 @@ public class UpgradeManager : MonoBehaviour
 
         UpdateAllNodes();
         RefreshSelectedUI();
+    }
+
+    private void CreateUpgradeEffectOverlay()
+    {
+        if (upgradeEffectCanvasGroup != null)
+            return;
+
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null)
+            canvas = FindAnyObjectByType<Canvas>();
+        if (canvas == null)
+            return;
+
+        GameObject overlay = new GameObject(
+            "UpgradeSuccessEffect",
+            typeof(RectTransform),
+            typeof(CanvasGroup)
+        );
+        overlay.layer = canvas.gameObject.layer;
+        overlay.transform.SetParent(canvas.transform, false);
+        overlay.transform.SetAsLastSibling();
+
+        RectTransform overlayRect = overlay.GetComponent<RectTransform>();
+        overlayRect.anchorMin = Vector2.zero;
+        overlayRect.anchorMax = Vector2.one;
+        overlayRect.offsetMin = Vector2.zero;
+        overlayRect.offsetMax = Vector2.zero;
+
+        upgradeEffectCanvasGroup = overlay.GetComponent<CanvasGroup>();
+        upgradeEffectCanvasGroup.alpha = 0f;
+        upgradeEffectCanvasGroup.interactable = false;
+        upgradeEffectCanvasGroup.blocksRaycasts = false;
+
+        GameObject flashObject = new GameObject(
+            "ScreenFlash",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image)
+        );
+        flashObject.layer = canvas.gameObject.layer;
+        flashObject.transform.SetParent(overlay.transform, false);
+        RectTransform flashRect = flashObject.GetComponent<RectTransform>();
+        flashRect.anchorMin = Vector2.zero;
+        flashRect.anchorMax = Vector2.one;
+        flashRect.offsetMin = Vector2.zero;
+        flashRect.offsetMax = Vector2.zero;
+        upgradeEffectFlash = flashObject.GetComponent<Image>();
+        upgradeEffectFlash.color = new Color(0.18f, 0.78f, 1f, 0.2f);
+        upgradeEffectFlash.raycastTarget = false;
+
+        GameObject textObject = new GameObject(
+            "UpgradeMessage",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
+        textObject.layer = canvas.gameObject.layer;
+        textObject.transform.SetParent(overlay.transform, false);
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.anchorMin = new Vector2(0.5f, 0.5f);
+        textRect.anchorMax = new Vector2(0.5f, 0.5f);
+        textRect.pivot = new Vector2(0.5f, 0.5f);
+        textRect.anchoredPosition = Vector2.zero;
+        textRect.sizeDelta = new Vector2(680f, 130f);
+
+        upgradeEffectText = textObject.GetComponent<TextMeshProUGUI>();
+        upgradeEffectText.text = "UPGRADE COMPLETE";
+        upgradeEffectText.font = actionButtonText != null
+            ? actionButtonText.font
+            : TMP_Settings.defaultFontAsset;
+        upgradeEffectText.fontSize = 58f;
+        upgradeEffectText.fontStyle = FontStyles.Bold;
+        upgradeEffectText.alignment = TextAlignmentOptions.Center;
+        upgradeEffectText.color = Color.white;
+        upgradeEffectText.outlineColor = new Color(0.02f, 0.08f, 0.32f, 1f);
+        upgradeEffectText.outlineWidth = 0.2f;
+        upgradeEffectText.raycastTarget = false;
+        textObject.transform.localScale = Vector3.one * 0.72f;
+
+        overlay.SetActive(false);
+    }
+
+    private void PlayUpgradeEffect(
+        UpgradeNode.UpgradeType upgradeType,
+        bool isRelease = false)
+    {
+        if (upgradeEffectCanvasGroup == null)
+            CreateUpgradeEffectOverlay();
+        if (upgradeEffectCanvasGroup == null)
+            return;
+
+        if (isRelease)
+        {
+            upgradeEffectText.text = "RELEASE!";
+        }
+        else
+        {
+            switch (upgradeType)
+            {
+                case UpgradeNode.UpgradeType.HP:
+                    upgradeEffectText.text = "HP UP!";
+                    break;
+                case UpgradeNode.UpgradeType.Attack:
+                    upgradeEffectText.text = "POWER UP!";
+                    break;
+                case UpgradeNode.UpgradeType.ExplorationTime:
+                    upgradeEffectText.text = "TIME UP!";
+                    break;
+                default:
+                    upgradeEffectText.text = "SKILL UP!";
+                    break;
+            }
+        }
+
+        if (upgradeEffectCoroutine != null)
+            StopCoroutine(upgradeEffectCoroutine);
+        upgradeEffectCoroutine = StartCoroutine(PlayUpgradeEffectAnimation());
+    }
+
+    private IEnumerator PlayUpgradeEffectAnimation()
+    {
+        upgradeEffectCanvasGroup.transform.SetAsLastSibling();
+        upgradeEffectCanvasGroup.gameObject.SetActive(true);
+        RectTransform textRect = upgradeEffectText.rectTransform;
+        const float duration = 0.9f;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float fadeIn = Mathf.Clamp01(t / 0.12f);
+            float fadeOut = 1f - Mathf.Clamp01((t - 0.35f) / 0.65f);
+            upgradeEffectCanvasGroup.alpha = fadeIn * fadeOut;
+            textRect.localScale = Vector3.one * Mathf.Lerp(0.72f, 1f, Mathf.SmoothStep(0f, 1f, fadeIn));
+            yield return null;
+        }
+
+        upgradeEffectCanvasGroup.alpha = 0f;
+        upgradeEffectCanvasGroup.gameObject.SetActive(false);
+        upgradeEffectCoroutine = null;
     }
 
     // =========================
@@ -635,9 +765,7 @@ public class UpgradeManager : MonoBehaviour
 
         if (timeText != null)
         {
-            timeText.text =
-                PlayerUpgradeData.MaxExplorationTime.ToString("0")
-                + "秒";
+            timeText.text = PlayerUpgradeData.MaxExplorationTime.ToString("0");
         }
     }
 
@@ -740,7 +868,7 @@ public class UpgradeManager : MonoBehaviour
 
         if (countDuration <= 0f)
         {
-            target.text = end.ToString("0") + "秒";
+            target.text = end.ToString("0");
             yield break;
         }
 
@@ -758,13 +886,12 @@ public class UpgradeManager : MonoBehaviour
                 progress
             );
 
-            target.text =
-                value.ToString("0") + "秒";
+            target.text = value.ToString("0");
 
             yield return null;
         }
 
-        target.text = end.ToString("0") + "秒";
+        target.text = end.ToString("0");
     }
 
     // =========================

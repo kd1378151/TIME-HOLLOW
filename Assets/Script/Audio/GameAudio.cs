@@ -20,9 +20,6 @@ namespace TimeHollow.Audio
         private const string MasterParameter = "MasterVolumeDb";
         private const string MusicParameter = "MusicVolumeDb";
         private const string SoundEffectsParameter = "SoundEffectsVolumeDb";
-        private bool masterErrorLogged;
-        private bool musicErrorLogged;
-        private bool soundEffectsErrorLogged;
         private bool started;
         private bool musicReady;
         private bool soundEffectsReady;
@@ -128,9 +125,9 @@ namespace TimeHollow.Audio
 
         private void ApplyVolumes()
         {
-            var masterApplied = ApplyVolume(MasterParameter, MasterVolume, ref masterErrorLogged);
-            var musicApplied = ApplyVolume(MusicParameter, MusicVolume, ref musicErrorLogged);
-            var soundEffectsApplied = ApplyVolume(SoundEffectsParameter, SoundEffectsVolume, ref soundEffectsErrorLogged);
+            var masterApplied = ApplyVolume(MasterParameter, MasterVolume);
+            var musicApplied = ApplyVolume(MusicParameter, MusicVolume);
+            var soundEffectsApplied = ApplyVolume(SoundEffectsParameter, SoundEffectsVolume);
             musicReady = masterApplied && musicApplied;
             soundEffectsReady = masterApplied && soundEffectsApplied;
             if (musicReady && pendingTrack != null)
@@ -141,18 +138,9 @@ namespace TimeHollow.Audio
             }
         }
 
-        private bool ApplyVolume(string parameter, float value, ref bool errorLogged)
+        private bool ApplyVolume(string parameter, float value)
         {
-            if (mixer != null && mixer.SetFloat(parameter, AudioVolume.LinearToDecibels(value)))
-                return true;
-
-            if (!errorLogged)
-            {
-                Debug.LogError($"Unable to set audio mixer parameter '{parameter}'.", this);
-                errorLogged = true;
-            }
-
-            return false;
+            return mixer != null && mixer.SetFloat(parameter, AudioVolume.LinearToDecibels(value));
         }
 
         public bool TryPlayMusic(string trackId)
@@ -198,7 +186,6 @@ namespace TimeHollow.Audio
         {
             if (track == null || track.Clip == null)
             {
-                Debug.LogError("Cannot play music without a track and audio clip.", this);
                 return;
             }
 

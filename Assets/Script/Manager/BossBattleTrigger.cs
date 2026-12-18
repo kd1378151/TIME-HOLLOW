@@ -14,29 +14,8 @@ public class BossBattleTrigger : MonoBehaviour
 
     private bool battleStarted = false;
 
-    private void Awake()
-    {
-        Collider2D triggerCollider = GetComponent<Collider2D>();
-
-        if (triggerCollider == null)
-        {
-            Debug.LogError(
-                "BossBattleTrigger：Collider2Dがありません"
-            );
-        }
-        else if (!triggerCollider.isTrigger)
-        {
-            Debug.LogError(
-                "BossBattleTrigger：Is Triggerにチェックを入れてください"
-            );
-        }
-    }
-
     private void OnTriggerEnter2D(Collider2D other)
     {
-        Debug.Log(
-            "ボス戦トリガーに接触：" + other.name
-        );
 
         if (battleStarted)
             return;
@@ -47,7 +26,6 @@ public class BossBattleTrigger : MonoBehaviour
 
         if (detectedPlayer == null)
         {
-            Debug.Log("接触したオブジェクトはプレイヤーではありません");
             return;
         }
 
@@ -55,15 +33,11 @@ public class BossBattleTrigger : MonoBehaviour
             cameraFollow == null ||
             bossArena == null)
         {
-            Debug.LogError(
-                "BossBattleTrigger：Inspectorの参照が不足しています"
-            );
             return;
         }
 
         battleStarted = true;
 
-        Debug.Log("死神とのボス戦開始！");
 
         // プレイヤーの移動制限
         detectedPlayer.StartBossBattle(bossArena);

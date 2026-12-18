@@ -15,7 +15,6 @@ public class TreasurePlacementManager : MonoBehaviour
 
         if (treasurePrefab == null)
         {
-            Debug.LogWarning("Assign a treasure prefab to the placement manager.", this);
             return;
         }
 
@@ -28,12 +27,6 @@ public class TreasurePlacementManager : MonoBehaviour
         }
 
         int count = Mathf.Min(treasureCount, spots.Count);
-        if (count < treasureCount)
-        {
-            Debug.LogWarning(
-                $"Requested {treasureCount} treasures, but found only {count} active spots in {scene.name}.", this);
-        }
-
         for (int i = 0; i < count; i++)
         {
             int selectedIndex = Random.Range(i, spots.Count);

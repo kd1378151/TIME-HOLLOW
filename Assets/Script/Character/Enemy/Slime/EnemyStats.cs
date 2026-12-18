@@ -107,7 +107,6 @@ public class EnemyStats : MonoBehaviour
 
         DisableDeathColliders();
 
-        Debug.Log("① 敵の死亡処理が呼ばれました");
 
         // 敵AIを停止
         if (enemyAI != null)
@@ -122,12 +121,9 @@ public class EnemyStats : MonoBehaviour
             PlayerExperience playerExperience =
                 FindAnyObjectByType<PlayerExperience>();
 
-            Debug.Log("② EnemyExperience: " + (enemyExperience != null));
-            Debug.Log("③ PlayerExperience: " + (playerExperience != null));
 
             if (enemyExperience != null && playerExperience != null)
             {
-                Debug.Log("④ 獲得経験値: " + enemyExperience.experienceReward);
 
                 enemyExperience.DropExperienceSouls(playerExperience);
             }
@@ -177,6 +173,5 @@ public class EnemyStats : MonoBehaviour
 
         IsTakingHit = false;
         wasHurtPlaying = false;
-        Debug.Log("よろけ終了：移動を再開できます");
     }
 }

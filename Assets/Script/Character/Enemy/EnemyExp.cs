@@ -55,7 +55,6 @@ public class EnemyExperience : MonoBehaviour
 
         if (soulPrefab == null)
         {
-            Debug.LogWarning("ExperienceSoulPickup prefab is not assigned.", ignoredRoot);
             return;
         }
 
@@ -157,7 +156,6 @@ public class EnemyExperience : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("経験値の魂PrefabにExperienceSoulPickupがありません。経験値は直接加算します。", soul);
             Destroy(soul);
         }
     }

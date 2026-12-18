@@ -1,4 +1,3 @@
-
 using TimeHollow.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,17 +7,30 @@ public class CursorController : MonoBehaviour
     [Header("探索シーンの名前")]
     public string explorationSceneName = "Stage";
 
-    void Start()
+    [Header("カスタムカーソル")]
+    [SerializeField] private Texture2D customCursor;
+    [SerializeField] private Vector2 cursorHotspot = Vector2.zero;
+
+    private void Awake()
+    {
+        if (customCursor == null)
+            customCursor = Resources.Load<Texture2D>("MouseCursor");
+
+        if (customCursor != null)
+            Cursor.SetCursor(customCursor, cursorHotspot, CursorMode.Auto);
+    }
+
+    private void Start()
     {
         UpdateCursor();
     }
 
-    void Update()
+    private void Update()
     {
         UpdateCursor();
     }
 
-    void UpdateCursor()
+    private void UpdateCursor()
     {
         string currentScene = SceneManager.GetActiveScene().name;
 

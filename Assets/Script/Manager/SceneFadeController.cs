@@ -50,13 +50,11 @@ public class SceneFadeController : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            Debug.LogError($"Scene '{sceneName}' is not enabled in the build.", this);
             return;
         }
 
         if (useFade && fadePanel == null)
         {
-            Debug.LogError("SceneFadeController needs a fade panel.", this);
             return;
         }
 

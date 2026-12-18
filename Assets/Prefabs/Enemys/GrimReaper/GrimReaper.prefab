@@ -521,7 +521,16 @@ MonoBehaviour:
   teleportDistance: 4
   teleportDistanceRandom: 2
   minTeleportDistance: 2.5
+  bodyCollider: {fileID: 1125769481178550888}
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 705
+  obstaclePadding: 0.03
+  blockedChaseBeforeTeleport: 0.75
   player: {fileID: 0}
+  attackHitbox: {fileID: 7353854264360790346}
+  damageColliders:
+  - {fileID: 1125769481178550888}
 --- !u!114 &8148605457660682689
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -737,4 +746,4 @@ MonoBehaviour:
   screenBarWidthRatio: 0.7
   maxScreenBarWidth: 1300
   screenBarHeight: 46
-  screenBottomMargin: 64
+  screenBottomMargin: 56

@@ -77,6 +77,5 @@ public class GolemAttackHitbox : MonoBehaviour
 
         hasHit = true;
 
-        Debug.Log("ゴーレムの攻撃がプレイヤーに命中！");
     }
 }

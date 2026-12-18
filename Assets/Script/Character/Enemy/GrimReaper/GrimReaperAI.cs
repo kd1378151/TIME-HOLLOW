@@ -40,18 +40,30 @@ public class GrimReaperAI : MonoBehaviour
     [Header("ボス戦設定")]
     [SerializeField] private BossArena bossArena;
 
+    [Header("移動と障害物")]
+    [SerializeField] private CapsuleCollider2D bodyCollider;
+    [SerializeField] private LayerMask obstacleLayers = (1 << 0) | (1 << 6);
+    [SerializeField, Min(0f)] private float obstaclePadding = 0.03f;
+    [SerializeField, Min(0f)] private float blockedChaseBeforeTeleport = 0.75f;
+
     [Header("参照設定")]
     [SerializeField] private Transform player;
+    [SerializeField] private EnemyAttackHitbox attackHitbox;
 
     [Header("瞬間移動中の当たり判定")]
     [SerializeField] private Collider2D[] damageColliders;
 
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private readonly RaycastHit2D[] movementHits = new RaycastHit2D[8];
+    private float bodyHalfWidth;
+    private Vector2 bodySizeWorld;
+    private Vector2 bodyCenterOffsetWorld;
 
     private float nextAttackTime;
     private float waitEndTime;
     private float teleportWaitEndTime;
+    private float blockedChaseTime;
 
     private bool isAttacking;
     private bool isWaiting;
@@ -69,22 +81,27 @@ public class GrimReaperAI : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        bodyCollider = bodyCollider != null ? bodyCollider : GetComponent<CapsuleCollider2D>();
+        attackHitbox = attackHitbox != null
+            ? attackHitbox
+            : GetComponentInChildren<EnemyAttackHitbox>(true);
 
-        // 被弾用コライダーを自動取得
+        if (bodyCollider != null)
+        {
+            Bounds bodyBounds = bodyCollider.bounds;
+            bodyHalfWidth = bodyBounds.extents.x;
+            bodySizeWorld = bodyBounds.size;
+            bodyCenterOffsetWorld = bodyBounds.center - transform.position;
+        }
+
+        // 瞬間移動中に切るのは本体の接触コライダーだけ。攻撃判定は別管理する。
         if (damageColliders == null || damageColliders.Length == 0)
         {
-            damageColliders = GetComponentsInChildren<Collider2D>(true);
+            damageColliders = bodyCollider != null
+                ? new Collider2D[] { bodyCollider }
+                : new Collider2D[0];
         }
 
-        if (animator == null)
-        {
-            Debug.LogError("GrimReaperAI：Animatorが見つかりません");
-        }
-
-        if (spriteRenderer == null)
-        {
-            Debug.LogError("GrimReaperAI：SpriteRendererが見つかりません");
-        }
     }
 
     private void Update()
@@ -188,6 +205,7 @@ public class GrimReaperAI : MonoBehaviour
         // 攻撃範囲内
         if (distanceX <= attackRange)
         {
+            blockedChaseTime = 0f;
             FacePlayer();
 
             if (Time.time >= nextAttackTime)
@@ -214,13 +232,23 @@ public class GrimReaperAI : MonoBehaviour
             player.position.x - transform.position.x
         );
 
-        Vector3 newPosition = transform.position;
+        bool moved = MoveTowardsPlayer(direction);
 
-        newPosition.x += direction * moveSpeed * Time.deltaTime;
+        if (!moved)
+        {
+            blockedChaseTime += Time.deltaTime;
+            FacePlayer();
+            SetAnimation(false, false, false);
 
-        newPosition = ClampBossPosition(newPosition);
+            if (blockedChaseTime >= blockedChaseBeforeTeleport)
+            {
+                blockedChaseTime = 0f;
+                StartTeleport();
+            }
+            return;
+        }
 
-        transform.position = newPosition;
+        blockedChaseTime = 0f;
 
         FacePlayer();
         SetAnimation(true, false, false);
@@ -231,14 +259,54 @@ public class GrimReaperAI : MonoBehaviour
     {
         if (bossArena != null)
         {
+            float minX = bossArena.minX + bodyHalfWidth;
+            float maxX = bossArena.maxX - bodyHalfWidth;
+            if (minX > maxX)
+            {
+                float center = (bossArena.minX + bossArena.maxX) * 0.5f;
+                minX = center;
+                maxX = center;
+            }
             position.x = Mathf.Clamp(
                 position.x,
-                bossArena.minX,
-                bossArena.maxX
+                minX,
+                maxX
             );
         }
 
         return position;
+    }
+
+    private bool MoveTowardsPlayer(float direction)
+    {
+        float previousX = transform.position.x;
+        float distance = moveSpeed * Time.deltaTime;
+        if (bodyCollider != null && obstacleLayers.value != 0)
+        {
+            var filter = new ContactFilter2D();
+            filter.SetLayerMask(obstacleLayers);
+            filter.useTriggers = false;
+            int hitCount = bodyCollider.Cast(
+                Vector2.right * direction,
+                filter,
+                movementHits,
+                distance + obstaclePadding
+            );
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider2D hit = movementHits[i].collider;
+                if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform))
+                    continue;
+
+                distance = Mathf.Min(distance, Mathf.Max(0f, movementHits[i].distance - obstaclePadding));
+            }
+        }
+
+        Vector3 next = transform.position;
+        next.x += direction * distance;
+        transform.position = ClampBossPosition(next);
+        return Mathf.Abs(transform.position.x - previousX) > 0.0001f;
     }
 
     // ボス戦開始
@@ -248,15 +316,16 @@ public class GrimReaperAI : MonoBehaviour
     {
         if (arena == null)
         {
-            Debug.LogError("GrimReaperAI：BossArenaが渡されていません");
             return;
         }
 
         if (playerTransform == null)
         {
-            Debug.LogError("GrimReaperAI：プレイヤーが渡されていません");
             return;
         }
+
+        if (battleStarted)
+            return;
 
         bossArena = arena;
         player = playerTransform;
@@ -274,9 +343,6 @@ public class GrimReaperAI : MonoBehaviour
 
         SetAnimation(false, false, false);
 
-        Debug.Log(
-            "死神：ボス戦開始。" + initialBattleWait + "秒待機します"
-        );
     }
 
     // 攻撃開始
@@ -297,10 +363,12 @@ public class GrimReaperAI : MonoBehaviour
 
         isTeleporting = true;
 
+        if (attackHitbox != null)
+            attackHitbox.DisableHitbox();
+
         // 被弾用コライダーを無効化
         SetDamageColliders(false);
 
-        Debug.Log("死神：瞬間移動開始・コライダー無効");
 
         SetAnimation(false, false, true);
     }
@@ -350,47 +418,84 @@ public class GrimReaperAI : MonoBehaviour
     // 瞬間移動アニメーションイベント
     public void TeleportToPlayerDistance()
     {
-        if (player == null)
+        if (player == null || !isTeleporting)
             return;
 
-        float side = Random.value < 0.5f ? -1f : 1f;
-
-        float distance = Random.Range(
-            Mathf.Max(
-                minTeleportDistance,
-                teleportDistance - teleportDistanceRandom
-            ),
-            Mathf.Max(
-                minTeleportDistance,
-                teleportDistance + teleportDistanceRandom
-            )
+        float minDistance = Mathf.Max(0f, minTeleportDistance);
+        float maxDistance = Mathf.Max(minDistance, teleportDistance + teleportDistanceRandom);
+        float preferredDistance = Random.Range(
+            Mathf.Max(minDistance, teleportDistance - teleportDistanceRandom),
+            maxDistance
         );
+        int firstSide = Random.value < 0.5f ? -1 : 1;
 
-        float targetX =
-            player.position.x + side * distance;
+        // まず希望位置を試し、壁やエリア端に当たる場合は距離を調整して反対側も試す。
+        for (int sideAttempt = 0; sideAttempt < 2; sideAttempt++)
+        {
+            float side = sideAttempt == 0 ? firstSide : -firstSide;
+            for (int step = 0; step < 6; step++)
+            {
+                float distance = Mathf.Lerp(preferredDistance, minDistance, step / 5f);
+                Vector3 candidate = transform.position;
+                candidate.x = player.position.x + side * distance;
+                candidate = ClampBossPosition(candidate);
 
-        Vector3 newPosition = new Vector3(
-            targetX,
-            transform.position.y,
-            transform.position.z
-        );
+                if (Mathf.Abs(candidate.x - player.position.x) + 0.001f < minDistance)
+                    continue;
+                if (!CanOccupyAt(candidate))
+                    continue;
 
-        newPosition = ClampBossPosition(newPosition);
+                transform.position = candidate;
+                FacePlayer();
+                return;
+            }
+        }
 
-        transform.position = newPosition;
-
+        // 安全な場所が見つからなければ現在地に留まり、壁の中へは移動しない。
         FacePlayer();
+    }
+
+    private bool CanOccupyAt(Vector3 rootPosition)
+    {
+        if (bodyCollider == null || obstacleLayers.value == 0)
+            return true;
+
+        Vector2 size = bodySizeWorld;
+        size.x = Mathf.Max(0.01f, size.x - obstaclePadding * 2f);
+        size.y = Mathf.Max(0.01f, size.y - obstaclePadding * 2f);
+        Vector2 center = (Vector2)rootPosition + bodyCenterOffsetWorld;
+
+        Collider2D[] overlaps = Physics2D.OverlapCapsuleAll(
+            center,
+            size,
+            CapsuleDirection2D.Vertical,
+            0f,
+            obstacleLayers
+        );
+
+        foreach (Collider2D overlap in overlaps)
+        {
+            if (overlap == null || overlap.isTrigger)
+                continue;
+            if (overlap.transform == transform || overlap.transform.IsChildOf(transform))
+                continue;
+            return false;
+        }
+
+        return true;
     }
 
     // 瞬間移動アニメーション終了
     public void EndTeleportAnimation()
     {
+        if (!isTeleporting)
+            return;
+
         isTeleporting = false;
 
         // 被弾用コライダーを再び有効化
         SetDamageColliders(true);
 
-        Debug.Log("死神：瞬間移動終了・コライダー有効");
 
         isWaitingAfterTeleport = true;
 

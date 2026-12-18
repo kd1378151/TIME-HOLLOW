@@ -23,15 +23,8 @@ public static class UpgradeSettingsButtonSetup
         if (EditorPrefs.GetBool(CompletedKey, false))
             return;
 
-        try
-        {
-            if (Setup())
-                EditorPrefs.SetBool(CompletedKey, true);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogException(exception);
-        }
+        if (Setup())
+            EditorPrefs.SetBool(CompletedKey, true);
     }
 
     private static bool Setup()
@@ -41,7 +34,6 @@ public static class UpgradeSettingsButtonSetup
             .FirstOrDefault();
         if (optionSprite == null)
         {
-            Debug.LogError("Could not load the Option sprite from " + OptionImagePath);
             return false;
         }
 
@@ -58,7 +50,6 @@ public static class UpgradeSettingsButtonSetup
         {
             if (openedHere)
                 EditorSceneManager.CloseScene(scene, true);
-            Debug.LogError("Canvas or UpgradeManager not found in " + ScenePath);
             return false;
         }
 
@@ -108,7 +99,6 @@ public static class UpgradeSettingsButtonSetup
         if (openedHere)
             EditorSceneManager.CloseScene(scene, true);
 
-        Debug.Log("Settings button added to the lower-right of Upgrade.");
         return true;
     }
 }

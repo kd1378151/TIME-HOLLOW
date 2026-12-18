@@ -8,6 +8,10 @@ public class GolemChase : MonoBehaviour
     public float detectionRange = 5f;
     public float moveSpeed = 2f;
 
+    [Header("索敵の見通し")]
+    [Min(0f)] public float verticalDetectionRange = 1.5f;
+    public LayerMask visionBlockerLayers = (1 << 0) | (1 << 6);
+
     [Header("攻撃設定")]
     public float attackRange = 1.5f;
     public float cooldownDuration = 2f;
@@ -53,6 +57,10 @@ public class GolemChase : MonoBehaviour
     private bool wasPlayerDetected = false;
 
     private EnemyReturnController returnController;
+    private Collider2D bodyCollider;
+    private Transform cachedPlayerTransform;
+    private Collider2D playerBodyCollider;
+    private readonly RaycastHit2D[] visionHits = new RaycastHit2D[8];
 
     void Start()
     {
@@ -60,6 +68,7 @@ public class GolemChase : MonoBehaviour
         animator = GetComponent<Animator>();
 
         returnController = GetComponent<EnemyReturnController>();
+        bodyCollider = GetComponent<Collider2D>();
 
         spriteRenderer = GetComponent<SpriteRenderer>();
 
@@ -145,10 +154,11 @@ public class GolemChase : MonoBehaviour
                     return;
 
                 bool canDetect =
-                    returnController == null ||
-                    returnController.CanDetectPlayer(player);
+                    (returnController == null ||
+                     returnController.CanDetectPlayer(player)) &&
+                    CanSeePlayer();
 
-                if (distance <= detectionRange && canDetect)
+                if (canDetect)
                 {
                     currentState = GolemState.Chase;
                 }
@@ -174,21 +184,13 @@ public class GolemChase : MonoBehaviour
             returnController == null ||
             returnController.CanDetectPlayer(player);
 
-        float facingDirection =
-            Mathf.Sign(transform.localScale.x);
-
-        bool isInFront =
-            distanceX * facingDirection > 0f;
-
         bool playerDetected =
-            isInFront &&
-            distance <= detectionRange &&
-            insideReturnRange;
+            insideReturnRange &&
+            CanSeePlayer();
 
         // 発見マーク
         if (playerDetected && !wasPlayerDetected)
         {
-            Debug.Log("ゴーレムがプレイヤーを発見しました");
 
             if (enemyAlert != null)
                 enemyAlert.ShowAlert();
@@ -369,6 +371,82 @@ public class GolemChase : MonoBehaviour
             Mathf.Abs(originalScale.x) * direction;
 
         transform.localScale = scale;
+    }
+
+    private bool CanSeePlayer()
+    {
+        if (player == null)
+            return false;
+
+        Vector2 from = GetBodyCenter(transform, bodyCollider);
+        Collider2D playerCollider = GetPlayerBodyCollider();
+        Vector2 to = GetBodyCenter(player, playerCollider);
+        Vector2 sightLine = to - from;
+
+        if (Mathf.Abs(sightLine.x) > detectionRange)
+            return false;
+
+        float facingDirection = Mathf.Sign(transform.localScale.x);
+        if (Mathf.Abs(sightLine.x) > 0.01f && sightLine.x * facingDirection <= 0f)
+            return false;
+
+        if (Mathf.Abs(sightLine.y) > verticalDetectionRange)
+            return false;
+
+        if (visionBlockerLayers.value == 0)
+            return true;
+
+        float sightDistance = sightLine.magnitude;
+
+        if (sightDistance <= 0.01f)
+            return true;
+
+        var filter = new ContactFilter2D();
+        filter.SetLayerMask(visionBlockerLayers);
+        filter.useTriggers = false;
+        int hitCount = Physics2D.Raycast(
+            from,
+            sightLine / sightDistance,
+            filter,
+            visionHits,
+            sightDistance
+        );
+
+        return hitCount == 0;
+    }
+
+    private Collider2D GetPlayerBodyCollider()
+    {
+        if (player == null)
+            return null;
+
+        if (cachedPlayerTransform != player || playerBodyCollider == null)
+        {
+            cachedPlayerTransform = player;
+            playerBodyCollider = player.GetComponent<Collider2D>();
+            if (playerBodyCollider != null && playerBodyCollider.isTrigger)
+                playerBodyCollider = null;
+
+            if (playerBodyCollider == null)
+            {
+                Collider2D[] colliders = player.GetComponentsInChildren<Collider2D>();
+                foreach (Collider2D candidate in colliders)
+                {
+                    if (candidate != null && candidate.enabled && !candidate.isTrigger)
+                    {
+                        playerBodyCollider = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return playerBodyCollider;
+    }
+
+    private static Vector2 GetBodyCenter(Transform actor, Collider2D collider)
+    {
+        return collider != null ? (Vector2)collider.bounds.center : (Vector2)actor.position;
     }
 
     void StartAttack()

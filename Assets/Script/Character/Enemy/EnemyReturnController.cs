@@ -118,7 +118,6 @@ public class EnemyReturnController : MonoBehaviour
 
             rb.linearVelocity = Vector2.zero;
 
-            Debug.Log(name + " が帰還を開始しました");
 
             return true;
         }
@@ -162,10 +161,6 @@ public class EnemyReturnController : MonoBehaviour
 
             rb.linearVelocity = Vector2.zero;
 
-            Debug.Log(
-                name + " が眠っていた位置への帰還を開始！ 目標：" +
-                customReturnTarget
-            );
 
             return true;
         }
@@ -296,7 +291,6 @@ public class EnemyReturnController : MonoBehaviour
         IsReturning = false;
         returnCompleted = true;
 
-        Debug.Log(name + " が帰還完了！ 最終位置：" + finalPosition);
 
         useCustomReturnTarget = false;
     }
@@ -350,6 +344,5 @@ public class EnemyReturnController : MonoBehaviour
         if (rb != null)
             rb.linearVelocity = Vector2.zero;
 
-        Debug.Log(name + " の帰還が中断されました");
     }
 }

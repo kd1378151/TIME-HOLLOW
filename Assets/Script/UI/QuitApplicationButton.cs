@@ -17,7 +17,6 @@ public sealed class QuitApplicationButton : MonoBehaviour
         Canvas canvas = GetComponentInParent<Canvas>();
         if (canvas == null)
         {
-            Debug.LogError("Quit confirmation could not find a parent Canvas.", this);
             return;
         }
 

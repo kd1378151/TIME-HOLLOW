@@ -207,6 +207,10 @@ MonoBehaviour:
   moveSpeed: 2
   chaseRange: 6
   attackRange: 0.7
+  verticalDetectionRange: 1.5
+  visionBlockerLayers:
+    serializedVersion: 2
+    m_Bits: 65
   patrolDistance: 1
   patrolSpeed: 1
   patrolMoveTime: 2

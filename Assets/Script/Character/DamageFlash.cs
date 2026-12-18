@@ -24,11 +24,9 @@ public class DamageFlash : MonoBehaviour
 
     public void Flash()
     {
-        Debug.Log("DamageFlashが呼ばれました");
 
         if (spriteRenderer == null)
         {
-            Debug.LogError("SpriteRendererが取得できません");
             return;
         }
 

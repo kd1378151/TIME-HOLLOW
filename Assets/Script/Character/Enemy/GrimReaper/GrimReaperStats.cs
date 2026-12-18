@@ -48,12 +48,6 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
         grimReaperAI = GetComponent<GrimReaperAI>();
         colliders = GetComponentsInChildren<Collider2D>(true);
 
-        if (grimReaperAI == null)
-        {
-            Debug.LogError(
-                "GrimReaperStats：GrimReaperAIが見つかりません！"
-            );
-        }
     }
 
     // ダメージを受けたときに呼び出す
@@ -69,7 +63,6 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
         if (grimReaperAI != null &&
             grimReaperAI.IsInvincible)
         {
-            Debug.Log("死神は瞬間移動中！ダメージ無効！");
             return;
         }
 
@@ -77,7 +70,6 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
         currentHP -= damage;
         currentHP = Mathf.Max(currentHP, 0);
 
-        Debug.Log("死神のHP：" + currentHP + " / " + maxHP);
 
         // HPが0になったら死亡
         if (currentHP <= 0)
@@ -98,12 +90,10 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
 
         DisableDeathColliders();
 
-        Debug.Log("死神のHPが0になりました！");
 
         // Animatorが存在するか確認
         if (animator == null)
         {
-            Debug.LogError("死神のAnimatorが見つかりません！");
             return;
         }
 
@@ -154,7 +144,6 @@ public class GrimReaperStats : MonoBehaviour, IEnemyStatus
             yield return null;
         }
 
-        Debug.Log("死神の死亡アニメーションが終了しました！");
 
         // クリアシーンへ遷移
         SceneFlowManager.Instance?.LoadClearScene();

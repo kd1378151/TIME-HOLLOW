@@ -52,6 +52,5 @@ public class EnemyAttack : MonoBehaviour
         // EnemyStatsに設定した攻撃力を使用する
         playerStatus.TakeDamage(enemyStats.attackPower);
 
-        Debug.Log("敵の攻撃力：" + enemyStats.attackPower);
     }
 }

@@ -11,6 +11,10 @@ public class EnemyAI : MonoBehaviour
     public float chaseRange = 6f;
     public float attackRange = 1.2f;
 
+    [Header("索敵の見通し")]
+    [Min(0f)] public float verticalDetectionRange = 1.5f;
+    public LayerMask visionBlockerLayers = (1 << 0) | (1 << 6);
+
     [Header("徘徊設定")]
     public float patrolDistance = 2f;
     public float patrolSpeed = 1f;
@@ -45,6 +49,10 @@ public class EnemyAI : MonoBehaviour
 
     // 帰還管理
     private EnemyReturnController returnController;
+    private Collider2D bodyCollider;
+    private Transform cachedPlayerTransform;
+    private Collider2D playerBodyCollider;
+    private readonly RaycastHit2D[] visionHits = new RaycastHit2D[8];
 
     void Start()
     {
@@ -59,6 +67,7 @@ public class EnemyAI : MonoBehaviour
         enemyStats = GetComponent<EnemyStats>();
 
         returnController = GetComponent<EnemyReturnController>();
+        bodyCollider = GetComponent<Collider2D>();
     }
 
     void Update()
@@ -150,9 +159,6 @@ public class EnemyAI : MonoBehaviour
         // プレイヤーの感知・追尾
         if (player != null)
         {
-            float distance =
-                Vector2.Distance(transform.position, player.position);
-
             bool canDetect =
                 returnController == null ||
                 returnController.CanDetectPlayer(player);
@@ -160,7 +166,7 @@ public class EnemyAI : MonoBehaviour
             // 新しくプレイヤーを発見
             if (!isChasingPlayer &&
                 canDetect &&
-                distance <= chaseRange)
+                CanSeePlayer())
             {
                 ShowAlertOnce();
                 isChasingPlayer = true;
@@ -169,6 +175,7 @@ public class EnemyAI : MonoBehaviour
             // 追尾中
             if (isChasingPlayer)
             {
+                float distance = Vector2.Distance(transform.position, player.position);
                 float direction =
                     player.position.x - transform.position.x;
 
@@ -304,6 +311,83 @@ public class EnemyAI : MonoBehaviour
         // 左向き
         else
             spriteRenderer.flipX = false;
+    }
+
+    private bool CanSeePlayer()
+    {
+        if (player == null)
+            return false;
+
+        Vector2 from = GetBodyCenter(transform, bodyCollider);
+        Collider2D playerCollider = GetPlayerBodyCollider();
+        Vector2 to = GetBodyCenter(player, playerCollider);
+        Vector2 offset = to - from;
+        if (Mathf.Abs(offset.x) > chaseRange ||
+            Mathf.Abs(offset.y) > verticalDetectionRange)
+            return false;
+
+        if (Mathf.Abs(offset.x) > 0.01f && spriteRenderer != null)
+        {
+            bool facingRight = spriteRenderer.flipX;
+            if ((offset.x > 0f) != facingRight)
+                return false;
+        }
+
+        if (visionBlockerLayers.value == 0)
+            return true;
+
+        Vector2 sightLine = to - from;
+        float sightDistance = sightLine.magnitude;
+
+        if (sightDistance <= 0.01f)
+            return true;
+
+        var filter = new ContactFilter2D();
+        filter.SetLayerMask(visionBlockerLayers);
+        filter.useTriggers = false;
+        int hitCount = Physics2D.Raycast(
+            from,
+            sightLine / sightDistance,
+            filter,
+            visionHits,
+            sightDistance
+        );
+
+        return hitCount == 0;
+    }
+
+    private Collider2D GetPlayerBodyCollider()
+    {
+        if (player == null)
+            return null;
+
+        if (cachedPlayerTransform != player || playerBodyCollider == null)
+        {
+            cachedPlayerTransform = player;
+            playerBodyCollider = player.GetComponent<Collider2D>();
+            if (playerBodyCollider != null && playerBodyCollider.isTrigger)
+                playerBodyCollider = null;
+
+            if (playerBodyCollider == null)
+            {
+                Collider2D[] colliders = player.GetComponentsInChildren<Collider2D>();
+                foreach (Collider2D candidate in colliders)
+                {
+                    if (candidate != null && candidate.enabled && !candidate.isTrigger)
+                    {
+                        playerBodyCollider = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return playerBodyCollider;
+    }
+
+    private static Vector2 GetBodyCenter(Transform actor, Collider2D collider)
+    {
+        return collider != null ? (Vector2)collider.bounds.center : (Vector2)actor.position;
     }
 
     // 停止

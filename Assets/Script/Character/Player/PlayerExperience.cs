@@ -38,7 +38,6 @@ public class PlayerExperience : MonoBehaviour
 
             isInitialized = true;
 
-            Debug.Log("初期所持経験値：" + SavedExperience);
         }
         else
         {
@@ -80,7 +79,6 @@ public class PlayerExperience : MonoBehaviour
         // 上限に達している場合
         if (actualAmount <= 0)
         {
-            Debug.Log("経験値は最大所持数の1000に達しています");
             return;
         }
 
@@ -96,18 +94,6 @@ public class PlayerExperience : MonoBehaviour
 
         SavedExperience = currentExperience;
 
-        Debug.Log(
-            "獲得経験値：" + actualAmount
-            + " / 所持経験値：" + currentExperience
-        );
-
-        // 上限に達した場合のログ
-        if (amount > actualAmount)
-        {
-            Debug.Log(
-                "経験値上限に達したため、超過分は獲得できませんでした"
-            );
-        }
 
         // カウントアップ演出
         if (countUpCoroutine != null)
@@ -130,7 +116,6 @@ public class PlayerExperience : MonoBehaviour
 
         if (SavedExperience < amount)
         {
-            Debug.Log("経験値が足りません");
             return false;
         }
 
@@ -143,10 +128,6 @@ public class PlayerExperience : MonoBehaviour
             MaxExperience
         );
 
-        Debug.Log(
-            "経験値を消費：" + amount
-            + " / 残り経験値：" + SavedExperience
-        );
 
         return true;
     }
@@ -220,7 +201,6 @@ public class PlayerExperience : MonoBehaviour
         SavedExperience = 0;
         isInitialized = true;
 
-        Debug.Log("所持経験値を初期化しました");
     }
 
     // =========================

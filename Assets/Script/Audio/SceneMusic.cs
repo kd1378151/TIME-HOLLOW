@@ -18,7 +18,6 @@ namespace TimeHollow.Audio
 
             if (audio == null)
             {
-                Debug.LogError("SceneMusic requires a GameAudio prefab.", this);
                 return;
             }
 
@@ -31,13 +30,9 @@ namespace TimeHollow.Audio
 
             if (playLibraryInOrder)
             {
-                if (!audio.TryPlayMusicPlaylist(trackId))
-                    Debug.LogWarning($"No playable music tracks found for playlist '{trackId}'.", this);
                 return;
             }
 
-            if (!string.IsNullOrWhiteSpace(trackId) && !audio.TryPlayMusic(trackId))
-                Debug.LogWarning($"No playable music track found for '{trackId}'.", this);
         }
     }
 }

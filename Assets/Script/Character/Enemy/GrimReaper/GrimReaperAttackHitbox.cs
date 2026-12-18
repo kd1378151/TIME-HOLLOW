@@ -50,31 +50,36 @@ public class EnemyAttackHitbox : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // プレイヤー以外には当たらない
-        if (!other.CompareTag("Player"))
-        {
-            return;
-        }
+        TryDamagePlayer(other);
+    }
 
+    // 判定が有効になった瞬間にプレイヤーがすでに重なっていた場合も拾う。
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        TryDamagePlayer(other);
+    }
+
+    private void TryDamagePlayer(Collider2D other)
+    {
         // 同じ攻撃で複数回ダメージを与えない
         if (hasHitPlayer)
         {
             return;
         }
 
+        if (other == null)
+            return;
+
         if (enemyStats == null)
         {
-            Debug.LogWarning("GrimReaperStatsが見つかりません。");
             return;
         }
 
         // プレイヤーのHP管理スクリプトを取得
-        PlayerStatus playerStatus =
-            other.GetComponentInParent<PlayerStatus>();
+        PlayerStatus playerStatus = other.GetComponentInParent<PlayerStatus>();
 
         if (playerStatus == null)
         {
-            Debug.LogWarning("PlayerStatusが見つかりません。");
             return;
         }
 
@@ -86,6 +91,5 @@ public class EnemyAttackHitbox : MonoBehaviour
 
         hasHitPlayer = true;
 
-        Debug.Log("死神の攻撃！ ダメージ：" + damage);
     }
 }

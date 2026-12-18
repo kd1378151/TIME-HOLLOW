@@ -31,9 +31,6 @@ public class BossArena : MonoBehaviour
 
         if (grimReaper == null)
         {
-            Debug.LogError(
-                "BossArena：GrimReaperAIが設定されていません"
-            );
             return;
         }
 
@@ -50,7 +47,6 @@ public class BossArena : MonoBehaviour
         // プレイヤーの移動範囲を制限
         playerMovement.StartBossBattle(this);
 
-        Debug.Log("ボス戦エリアに侵入！死神との戦闘開始！");
     }
 
     // =========================

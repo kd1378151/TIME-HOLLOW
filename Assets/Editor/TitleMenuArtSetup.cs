@@ -29,15 +29,8 @@ public static class TitleMenuArtSetup
         if (EditorPrefs.GetBool(SetupCompletedKey, false))
             return;
 
-        try
-        {
-            if (ApplySetup(showDialog: false))
-                EditorPrefs.SetBool(SetupCompletedKey, true);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogException(exception);
-        }
+        if (ApplySetup(showDialog: false))
+            EditorPrefs.SetBool(SetupCompletedKey, true);
     }
 
     private static bool ApplySetup(bool showDialog)
@@ -59,7 +52,6 @@ public static class TitleMenuArtSetup
                     "人物画像または炎10枚を読み込めませんでした。素材を確認してください。",
                     "OK");
             }
-            Debug.LogError("Title art setup could not load the mage image or all 10 flame frames.");
             return false;
         }
 
@@ -78,7 +70,6 @@ public static class TitleMenuArtSetup
                 "人物画像とループする炎を、タイトルとメインメニューのCanvasに配置しました。",
                 "OK");
         }
-        Debug.Log("Title and Main Menu art setup completed.");
         return true;
     }
 

@@ -59,7 +59,6 @@ public class BatStats : MonoBehaviour, IEnemyStatus
         currentHP -= damage;
         currentHP = Mathf.Max(currentHP, 0);
 
-        Debug.Log("コウモリのHP：" + currentHP);
 
         if (damageFlash != null)
             damageFlash.Flash();
@@ -77,7 +76,6 @@ public class BatStats : MonoBehaviour, IEnemyStatus
             batAI.WakeUpFromAttack();
         }
 
-        Debug.Log("コウモリがダメージを受けた！");
     }
 
     // =====================================
@@ -125,10 +123,6 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
         playerStatus.TakeDamage(attackPower);
 
-        Debug.Log(
-            "コウモリの突進がプレイヤーに命中！ ダメージ：" +
-            attackPower
-        );
     }
 
     // =====================================
@@ -142,30 +136,12 @@ public class BatStats : MonoBehaviour, IEnemyStatus
 
         isDead = true;
 
-        Debug.Log("コウモリが死亡！");
 
         // 経験値を獲得
         if (enemyExperience != null && playerExperience != null)
         {
-            int reward = enemyExperience.experienceReward;
-
             enemyExperience.DropExperienceSouls(playerExperience);
 
-            Debug.Log("コウモリ討伐！獲得経験値：" + reward);
-        }
-        else
-        {
-            if (enemyExperience == null)
-            {
-                Debug.LogWarning(
-                    "EnemyExperienceがコウモリに設定されていません！");
-            }
-
-            if (playerExperience == null)
-            {
-                Debug.LogWarning(
-                    "PlayerExperienceが見つかりません！");
-            }
         }
 
         if (batAI != null)
@@ -191,7 +167,6 @@ public class BatStats : MonoBehaviour, IEnemyStatus
         }
         else
         {
-            Debug.LogWarning("コウモリのAnimatorが見つかりません！");
             Destroy(gameObject);
         }
     }
@@ -205,7 +180,6 @@ public class BatStats : MonoBehaviour, IEnemyStatus
         if (!isDead)
             return;
 
-        Debug.Log("コウモリの死亡アニメーション終了！");
 
         Destroy(gameObject);
     }

@@ -62,19 +62,12 @@ public class CameraFollow : MonoBehaviour
         if (target != null)
             lastTargetX = target.position.x;
 
-        if (target == null)
-            Debug.LogError("CameraFollow: 追従対象が設定されていません。");
-        if (playerMovement == null)
-            Debug.LogError("CameraFollow: PlayerMovementが見つかりません。");
-        if (cam == null)
-            Debug.LogError("CameraFollow: Cameraコンポーネントがありません。");
     }
 
     public void StartBossBattle(BossArena arena)
     {
         if (arena == null)
         {
-            Debug.LogError("CameraFollow: BossArenaが設定されていません。");
             return;
         }
 

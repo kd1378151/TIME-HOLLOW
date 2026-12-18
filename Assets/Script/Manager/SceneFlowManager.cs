@@ -62,7 +62,6 @@ public class SceneFlowManager : MonoBehaviour
         SceneFadeController fadeController = SceneFadeController.Instance;
         if (fadeController == null)
         {
-            Debug.LogError("SceneFadeController is missing from AppRoot.", this);
             return;
         }
 

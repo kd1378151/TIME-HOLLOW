@@ -23,15 +23,8 @@ public static class SettingExitButtonSetup
         if (EditorPrefs.GetBool(CompletedKey, false))
             return;
 
-        try
-        {
-            if (Setup())
-                EditorPrefs.SetBool(CompletedKey, true);
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogException(exception);
-        }
+        if (Setup())
+            EditorPrefs.SetBool(CompletedKey, true);
     }
 
     private static bool Setup()
@@ -43,7 +36,6 @@ public static class SettingExitButtonSetup
             ?? exitSprites.FirstOrDefault();
         if (exitSprite == null)
         {
-            Debug.LogError("Could not load Exit_0 from " + ExitImagePath);
             return false;
         }
 
@@ -57,7 +49,6 @@ public static class SettingExitButtonSetup
         {
             if (openedHere)
                 EditorSceneManager.CloseScene(scene, true);
-            Debug.LogError("Canvas not found in " + ScenePath);
             return false;
         }
 
@@ -114,7 +105,6 @@ public static class SettingExitButtonSetup
         if (openedHere)
             EditorSceneManager.CloseScene(scene, true);
 
-        Debug.Log("Exit button added to the lower-left of the Setting scene.");
         return true;
     }
 }

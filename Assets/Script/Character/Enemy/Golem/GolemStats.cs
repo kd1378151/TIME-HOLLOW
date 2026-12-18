@@ -54,7 +54,6 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
         currentHP -= damage;
         currentHP = Mathf.Max(currentHP, 0);
 
-        Debug.Log("ゴーレムHP：" + currentHP);
 
         if (damageFlash != null && currentHP > 0)
         {
@@ -77,7 +76,6 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
 
         DisableDeathColliders();
 
-        Debug.Log("ゴーレム死亡");
 
         // =========================
         // 経験値を獲得
@@ -85,25 +83,8 @@ public class GolemStats : MonoBehaviour, IEnemyStatus
 
         if (enemyExperience != null && playerExperience != null)
         {
-            int reward = enemyExperience.experienceReward;
-
             enemyExperience.DropExperienceSouls(playerExperience);
 
-            Debug.Log("ゴーレム討伐！獲得経験値：" + reward);
-        }
-        else
-        {
-            if (enemyExperience == null)
-            {
-                Debug.LogWarning(
-                    "EnemyExperienceがゴーレムに設定されていません！");
-            }
-
-            if (playerExperience == null)
-            {
-                Debug.LogWarning(
-                    "PlayerExperienceが見つかりません！");
-            }
         }
 
         // 移動・追跡AIを停止

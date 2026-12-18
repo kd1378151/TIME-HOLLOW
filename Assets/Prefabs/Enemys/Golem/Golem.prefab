@@ -824,6 +824,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GolemChase
   detectionRange: 6
   moveSpeed: 1.5
+  verticalDetectionRange: 1.5
+  visionBlockerLayers:
+    serializedVersion: 2
+    m_Bits: 65
   attackRange: 1
   cooldownDuration: 2
   patrolDistance: 2
